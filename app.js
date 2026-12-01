@@ -71,7 +71,7 @@ function morphChildren(oldP, newP) {
 }
 
 function mount(root, Comp) {
-  const comp = new Comp({}), tpl = document.getElementById('tpl');
+  const comp = new Comp({}), tpl = document.getElementById('tpl');  window.__c = comp;
   if (location.search.includes('reset')) { try { localStorage.removeItem(STORE); localStorage.removeItem(BEST_STORE); localStorage.removeItem('joseki.mix'); } catch (e) { /* ignore */ } }
   try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved) comp.state.learned = saved; } catch (e) { /* ignore */ }
   try { const best = JSON.parse(localStorage.getItem(BEST_STORE) || '0'); if (best > 0) comp.state.survBest = best; } catch (e) { /* ignore */ }
@@ -977,7 +977,7 @@ class Component extends DCLogic {
         else if (!T) { nextLabel = 'Continue'; nextAction = () => this.setState(enter(1)); }
         else if (s.mix) {
           showNext = !!(s.quiz && s.quiz.ok);
-          nextLabel = 'Next corner'; nextAction = () => mixNext();
+          nextLabel = 'Keep surviving'; nextAction = () => mixNext();
           const qk = s.round + '|' + s.jid;
           if (!s.quiz && s.screen === 'lesson') this.later('quiz', qk, 1100, () => { const t = this.state; if (t.screen === 'lesson' && t.mix && !t.quiz && t.round + '|' + t.jid === qk) this.setState({ quiz: { wrong: [], ok: false } }); });
           if (s.quiz) {
@@ -986,10 +986,13 @@ class Component extends DCLogic {
             showQuiz = true;
             quizItems = s.mix.set.map((id, k) => ({ id, k })).filter(o => !s.quiz.ok || o.id === s.quiz.ok).map(({ id, k }) => { // after the right pick only that joseki stays
               const bad = s.quiz.wrong.includes(id), good = s.quiz.ok === id;
-              return { name: this.data()[id].short, style: 'position:relative;border:0;background:transparent;padding:0;width:170px;display:flex;flex-direction:column;align-items:center;cursor:pointer',
-                pic: 'width:168px;height:124px;background:' + this.sketch(id) + ' center/contain no-repeat;' + (bad ? 'opacity:.4' : ''),
-                nameStyle: "font-family:'Patrick Hand',Nunito,sans-serif;font-size:21px;white-space:nowrap;line-height:1.1;margin-top:2px;color:" + (bad ? '#9a9eb8' : '#2d3042'),
-                mark: bad ? 'position:absolute;left:calc(50% - 60px);top:2px;width:120px;height:120px;pointer-events:none;background:' + this.strokeBg(k * 5 + 3, 'q' + k).replace(/ center\/34px 34px no-repeat$/, ' center/120px 120px no-repeat') : (good ? 'position:absolute;right:4px;top:-4px;width:46px;height:46px;pointer-events:none;background:' + this.quizTick() + ' center/46px no-repeat' : 'display:none'),
+              // index cards like on the survival page: 2x2 with room between them; after the right pick that card
+              // alone stays, a little larger, with a green tick on its corner
+              const W = good ? 180 : 150, H = good ? 196 : 170;
+              return { name: this.data()[id].short, style: 'position:relative;border:0;padding:' + (good ? 18 : 14) + 'px 8px 0;margin:0 10px;box-sizing:border-box;width:' + W + 'px;height:' + H + 'px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:width .4s ease,height .4s ease;transform:rotate(' + (good ? -2 : [-2, 2, 1.5, -1.5][k % 4]) + 'deg);background:' + this.cardBg(k * 11 + 3) + ' center/100% 100% no-repeat',
+                pic: 'width:' + (good ? 152 : 128) + 'px;height:' + (good ? 115 : 97) + 'px;flex:none;background:' + this.sketch(id) + ' center/contain no-repeat;' + (bad ? 'opacity:.35' : ''),
+                nameStyle: "font-family:'Patrick Hand',Nunito,sans-serif;font-size:" + (good ? 21 : 18) + "px;line-height:1.05;text-align:center;margin-top:" + (good ? 8 : 6) + "px;color:" + (bad ? '#9a9eb8' : '#2d3042'),
+                mark: bad ? 'position:absolute;inset:12px 10px;pointer-events:none;background:' + this.strokeBg(k * 5 + 3, 'q' + k).replace(/ center\/34px 34px no-repeat$/, ' center/100% 100% no-repeat') : (good ? 'position:absolute;right:-14px;top:-16px;width:48px;height:48px;pointer-events:none;background:' + this.quizTick() + ' center/48px no-repeat' : 'display:none'),
                 act: () => { const q = this.state.quiz; if (!q || q.ok || q.wrong.includes(id)) return; this.setState({ quiz: fits.includes(id) ? { wrong: q.wrong, ok: id } : { wrong: q.wrong.concat(id), ok: false } }); } };
             });
           }
