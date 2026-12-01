@@ -558,6 +558,18 @@ class Component extends DCLogic {
     this._sk[key] = this.svgUrl(o + '</svg>');
     return this._sk[key];
   }
+  // Joseki survival: the taped sheet, drawn at its real size like on the design canvas: paper, four thin light pencil
+  // sides that hardly overshoot, and a faint shadow along the bottom and right edge.
+  survSheetBg(W, H) {
+    const key = W + 'x' + H; this._sh = this._sh || {}; if (this._sh[key]) return this._sh[key];
+    let sd = 41; const R = () => { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; }, f = (v) => v.toFixed(1);
+    const ln = (x1, y1, x2, y2, w, op) => '<path d="M' + f(x1) + ' ' + f(y1) + 'Q' + f((x1 + x2) / 2 + (R() - .5) * 1.8) + ' ' + f((y1 + y2) / 2 + (R() - .5) * 1.8) + ' ' + f(x2) + ' ' + f(y2) + '" fill="none" stroke="#4b4f6e" stroke-width="' + (w * (.75 + R() * .5)).toFixed(2) + '" stroke-linecap="round" opacity="' + op + '"/>';
+    const o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><path d="M6 7 L' + (W - 4) + ' 5 L' + (W - 3) + ' ' + (H - 5) + ' L5 ' + (H - 4) + 'Z" fill="#fffdf6"/>'
+      + ln(3, 7, W - 2, 5, 1.3, .42) + ln(W - 4, 3, W - 3, H - 3, 1.3, .42) + ln(W - 1, H - 5, 4, H - 4, 1.3, .42) + ln(5, H - 2, 6, 4, 1.3, .42)
+      + ln(10, H - 1, W - 2, H - 2, 2.2, .084) + ln(W - 1, 10, W, H - 3, 2.2, .084) + '</svg>';
+    this._sh[key] = this.svgUrl(o);
+    return this._sh[key];
+  }
   svgUrl(svg) { return 'url(data:image/svg+xml;base64,' + btoa(svg) + ')'; }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
   tallyW(n) { return n > 0 ? Math.ceil(n / 5) * 34 + 4 : 0; }
@@ -1335,13 +1347,13 @@ class Component extends DCLogic {
       backTurnerStyle: 'position:absolute;left:0;bottom:0;z-index:3;width:132px;height:132px;padding:0;border:0;box-shadow:none;border-radius:0;transform:scaleX(-1);background:' + this.turnerBg() + ' right bottom/132px 132px no-repeat',
       // the joseki of this run, drawn on one sheet of paper taped to the page: it reads as this run's list, not as buttons
       survBox: 'position:relative;width:334px;flex:none;margin:22px 0 22px;pointer-events:none;height:' + (Math.ceil(survSet.length / 2) * (survT + 66) + 36) + 'px',
-      survSheet: 'position:absolute;inset:0;transform:rotate(-1.2deg);background:' + this.cardBg(41, .42, true) + ' center/100% 100% no-repeat',
+      survSheet: 'position:absolute;inset:0;transform:rotate(-1.2deg);background:' + this.survSheetBg(334, Math.ceil(survSet.length / 2) * (survT + 66) + 36) + ' center/100% 100% no-repeat',
       survTapeA: 'position:absolute;left:-14px;top:-4px;width:64px;height:20px;transform:rotate(-32deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
       survTapeB: 'position:absolute;right:-16px;bottom:-4px;width:64px;height:20px;transform:rotate(-28deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
       survAria: survSet.map(id => this.data()[id].title).join(', '),
       survCards: survSet.map((id, k) => ({ name: this.data()[id].short,
         cardStyle: 'position:absolute;left:' + (survSet.length === 3 && k === 2 ? 92 : (survT > 112 ? (k % 2 ? 167 : 7) : (k % 2 ? 166 : 18))) + 'px;top:' + (Math.floor(k / 2) * (survT + 66) + 22) + 'px;width:' + (survT > 112 ? 160 : 150) + 'px;box-sizing:border-box;padding:6px 8px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(-1.2deg)',
-        thumbStyle: 'width:' + survT + 'px;height:' + survT + 'px;flex:none;opacity:.85;background:' + this.sketchBoardBg(id, survT) + ' center/' + survT + 'px ' + survT + 'px no-repeat',
+        thumbStyle: 'width:' + survT + 'px;height:' + survT + 'px;flex:none;opacity:.8;background:' + this.sketchBoardBg(id, survT) + ' center/' + survT + 'px ' + survT + 'px no-repeat',
         nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:18px;line-height:1.05;color:#4b4f6e;text-align:center" })),
       hasBest: (s.survBest || 0) >= 1,
       bestTally: 'width:' + Math.max(this.tallyW(s.survBest || 0), 1) + 'px;height:30px;flex:none;margin:4px 0 0 -4px;background:' + ((s.survBest || 0) > 0 ? this.tallyBg(s.survBest) + ' left center/' + this.tallyW(s.survBest) + 'px 30px no-repeat' : 'none'),
