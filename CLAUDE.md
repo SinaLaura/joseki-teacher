@@ -56,18 +56,23 @@ there, never on the second question). No other text in Pick except the mistake m
 question starts by itself with "White is thinking …" (no Next button). After the last answer White plays the joseki's
 last move (again after "White is thinking …"), then the button "Good." ends Pick.
 
-**Train freely** (the second menu page): once two joseki are done, a dog-ear at the bottom right of the menu turns the
-page (a dog-ear at the top left turns back). Heading "Train freely with the joseki you know.", line "Tick the ones to
-train.", the finished joseki with pencil tick boxes (empty at first, remembered in `joseki.mix`), "Start" once two are
-ticked. Each corner: a random ticked joseki gives the first stone, random corner and side (the player always sees
-themselves as Black), never both colours. Every ticked joseki in both mirror images is a line; any move that continues a
-line fitting all stones so far is right, and the computer picks at random among the lines still possible
-(`mixLines`). The board is as large as the largest ticked joseki needs. No title, no thread, no stage line, no hints
-what to play: only the opponent's last move (`did`), plus "How do you want to respond?" on the player's first move. A
-wrong move says "That's not one of your joseki."; the second miss sketches a spot as usual. When the joseki is
-finished, the board shrinks to the top, then "Which joseki was it?" and the spider sketches of the ticked joseki (as
-large as possible, two per row); a wrong pick is struck through in red, the right one gets a green tick (every ticked
-joseki that matches the moves counts). Then "Next corner"; "Menu" at the top left leads back to the Train freely page.
+**Joseki survival mode** (the second menu page, it replaced "Train freely"): once two joseki are done, a dog-ear at the
+bottom right of the menu turns the page (a dog-ear at the bottom left turns back). Heading "Joseki survival mode", line
+"Play only joseki or the spider falls.", then the joseki of this run as hand-drawn index cards lying a little crooked
+(no choice: up to four random finished joseki, picked anew each time the page is turned, `survPick`), then "Most
+corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`), then "Start". The
+spider hangs over the page as on the menu. Each corner: a random joseki of the run gives the first stone, random corner
+and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
+images is a line; any move that continues a line fitting all stones so far is right, and the computer picks at random
+among the lines still possible (`mixLines`). The board is as large as the largest joseki of the run needs. No title,
+no thread, no stage line, no hints what to play: only the opponent's last move (`did`), plus "How do you want to
+respond?" on the player's first move. The corners survived so far stand as tally marks under "Menu"; the spider hangs
+still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
+"Which joseki was it?" with the spider sketches as before, then "Next corner". **One wrong move ends the run:** the
+stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
+the spider falls onto her back. No other text: the board shrinks a little to the top, then "You could have played:"
+and a card (board picture and full name) for every joseki that would have fitted. Tapping a card opens that joseki on
+the first page. "Menu" leads back to the survival page.
 
 ## Look: a sensei with a gift for drawing explains it on a sheet of paper
 

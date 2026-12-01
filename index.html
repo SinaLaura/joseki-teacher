@@ -25,17 +25,16 @@
 
 <sc-if value="{{ isMixPage }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;box-sizing:border-box;padding:64px 28px 28px;display:flex;flex-direction:column;overflow:hidden">
-<h1 style="margin:0;padding-right:70px;font-size:32px;line-height:1.15;color:#2d3042">Train freely with the joseki you know.</h1>
-<div style="margin:4px 0 8px;font-size:16px;line-height:1.5;color:#5a5f74">Tick the ones to train.</div>
-<sc-for list="{{mixList}}" as="m" hint-placeholder-count="2">
-<button class="pk" onClick="{{m.act}}" aria-label="{{m.aria}}" style="{{m.rowStyle}}">
-<div style="{{m.thumbStyle}}"></div>
-<div style="flex:1;min-width:0"><div style="{{m.nameStyle}}">{{m.name}}</div><div style="{{m.subStyle}}">{{m.sub}}</div></div>
-<div style="{{m.markStyle}}"></div>
-</button>
-<div style="{{mixRuleStyle}}"></div>
+<h1 style="margin:0;padding-right:58px;font-size:33px;line-height:1.1;color:#2d3042;white-space:nowrap">Joseki survival mode</h1>
+<div style="margin:4px 0 0;padding-right:58px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:20px;white-space:nowrap;line-height:1.15;color:#4b4f6e">Play only joseki or the spider falls.</div>
+<div style="{{survBox}}" role="img" aria-label="{{survAria}}">
+<sc-for list="{{survCards}}" as="m" hint-placeholder-count="4">
+<div style="{{m.cardStyle}}"><div style="{{m.thumbStyle}}"></div><div style="{{m.nameStyle}}">{{m.name}}</div></div>
 </sc-for>
-<sc-if value="{{ mixReady }}" hint-placeholder-val="{{ false }}"><button class="pri" onClick="{{mixStart}}" style="margin-top:14px">Start</button></sc-if>
+</div>
+<div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:21px;line-height:1.1;color:#5a5f74">Most corners survived</div>
+<div style="{{bestTally}}" role="img" aria-label="{{bestAria}}"></div>
+<button class="pri" onClick="{{mixStart}}" style="margin-top:auto;margin-bottom:44px">Start</button>
 </div>
 <button class="stp" aria-label="Turn back to the menu" onClick="{{mixBack}}" style="{{backTurnerStyle}}"></button>
 </sc-if>
@@ -164,6 +163,7 @@
 <sc-if value="{{ s.hasLink }}" hint-placeholder-val="{{ false }}"><div style="{{s.link}}"></div></sc-if>
 </sc-for>
 </div>
+<div style="{{survTally}}" role="img" aria-label="{{survTallyAria}}"></div>
 <div style="{{barWrap}}"><div style="{{barBox}}"><div style="{{barFill}}"></div><div style="{{markerStyle}}"></div><div style="{{walkerStyle}}"></div></div></div>
 <div style="{{lessonBody}}">
 <sc-if value="{{ preview }}" hint-placeholder-val="{{ false }}">
