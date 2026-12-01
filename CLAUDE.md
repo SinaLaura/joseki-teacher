@@ -100,7 +100,8 @@ The whole app is drawn in pencil, and all of the following came from the owner's
   now (`stoneFaces()`, keep the code): when on, they are imperfect (scribbled eyes or `^^`, uneven mouth), and after a
   mistake the previous stone gets a flat `:I` mouth.
 - **Board:** as many lines as the joseki needs, with at least one empty line between its outermost stone (or Pick spot) and the open side; always drawn at the same size, so more lines means smaller stones (`gridN()`). Crooked pencil lines with uneven pressure; where the board continues they stop at slightly different lengths,
-  the pencil lifting off. Real edges are a firm stroke running a little past the corner. The star point is a soft pencil dot.
+  the pencil lifting off. Real edges are a firm stroke running a little past the corner. Star points are soft pencil dots, always on every
+  point where a real 19×19 board has one (lines 4, 10, 16 from each edge) that lies inside the part shown, also on thumbnails.
 - **Wrong move:** draw the stone, wait a moment, strike it through with one red stroke from bottom left to top right, then
   fade it out. On the second miss the right spot is sketched lightly (thin outline, light hatching, drawn in after the strike;
   "Try the sketched spot."). It has no colour on purpose; the grey disc is only for the Pick answer spots.
