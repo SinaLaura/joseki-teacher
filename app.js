@@ -402,6 +402,76 @@ class Component extends DCLogic {
     this._sh[key] = this.svgUrl(o);
     return this._sh[key];
   }
+  // Joseki survival music, made in the browser (no audio files): a broken music box plays a slow minor lullaby now and
+  // then, slightly out of tune, over a very quiet low hum and the odd water drip, like a basement cell. It follows the
+  // phone's volume and silent switch. musicStart on a tap (browsers only allow sound after one), musicStop fades out,
+  // musicFall: the music box winds down with one last low note when the thread breaks.
+  musicStart() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    let m = this._mu;
+    if (!m) {
+      const ctx = new AC(), master = ctx.createGain(), wet = ctx.createDelay(1), fb = ctx.createGain(), tone = ctx.createBiquadFilter();
+      master.gain.value = 0; master.connect(ctx.destination);
+      wet.delayTime.value = .31; fb.gain.value = .32; tone.type = 'lowpass'; tone.frequency.value = 1800;
+      wet.connect(tone); tone.connect(fb); fb.connect(wet); tone.connect(master);
+      m = this._mu = { ctx: ctx, master: master, wet: wet, timers: [], on: false };
+      document.addEventListener('visibilitychange', () => { if (!this._mu) return; if (document.hidden) this._mu.ctx.suspend(); else if (this._mu.on) this._mu.ctx.resume(); });
+    }
+    if (m.ctx.state !== 'running') m.ctx.resume();
+    if (m.on) return;
+    m.on = true;
+    const ctx = m.ctx, now = ctx.currentTime;
+    m.master.gain.cancelScheduledValues(now); m.master.gain.setValueAtTime(m.master.gain.value, now); m.master.gain.linearRampToValueAtTime(.9, now + 2.5);
+    // the hum: two low, slightly detuned tones through a soft filter, slowly breathing
+    const hum = ctx.createGain(), lp = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    hum.gain.value = .035; lp.type = 'lowpass'; lp.frequency.value = 220; lfo.frequency.value = .07; lfoG.gain.value = .015;
+    lfo.connect(lfoG); lfoG.connect(hum.gain); hum.connect(lp); lp.connect(m.master);
+    m.hum = [55, 82.6, 110.4].map((fq, i) => { const o = ctx.createOscillator(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = fq; o.detune.value = (i - 1) * 7; o.connect(hum); o.start(); return o; });
+    lfo.start(); m.hum.push(lfo); m.humGain = hum;
+    const later = (ms, fn) => { const h = setTimeout(() => { if (m.on) fn(); }, ms); m.timers.push(h); };
+    const note = (midi, t, vol) => { // one music box note: a bright, slightly inharmonic ping that rings out
+      const fq = 440 * Math.pow(2, (midi - 69) / 12), g = ctx.createGain(), det = (Math.random() - .5) * 45;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + 1.8);
+      [[1, 1], [2.01, .35], [3.02, .12], [4.17, .05]].forEach(([k, a]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = fq * k; o.detune.value = det; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 2); });
+      g.connect(m.master); g.connect(m.wet);
+    };
+    const tunes = [[69, 72, 76, 74, 72, 71, 69], [76, 77, 76, 72, 69, 68, 69], [72, 71, 69, 64, 65, 64], [69, 72, 71, 69, 68, 69, 76, 74]];
+    let ti = 0;
+    const phrase = () => { // a phrase, a little uneven in time, like a worn-out spring
+      const tune = tunes[ti++ % tunes.length]; let t = ctx.currentTime + .1, step = .5;
+      tune.forEach((n, i) => { note(n, t, .05 * (1 - i * .04)); t += step * (.9 + Math.random() * .25); step *= 1.02; });
+      later((t - ctx.currentTime) * 1000 + 5000 + Math.random() * 6000, phrase);
+    };
+    const drip = () => { // a drop of water somewhere in the dark
+      const t = ctx.currentTime + .02, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(1500 + Math.random() * 700, t); o.frequency.exponentialRampToValueAtTime(700, t + .05);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.028, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .16);
+      o.connect(g); g.connect(m.master); g.connect(m.wet); o.start(t); o.stop(t + .2);
+      later(4000 + Math.random() * 7000, drip);
+    };
+    later(1500, phrase); later(3000, drip);
+  }
+  musicStop(sec) {
+    const m = this._mu; if (!m || !m.on) return;
+    m.on = false; m.timers.forEach(clearTimeout); m.timers = [];
+    const t = m.ctx.currentTime, d = sec == null ? 1.2 : sec;
+    m.master.gain.cancelScheduledValues(t); m.master.gain.setValueAtTime(m.master.gain.value, t); m.master.gain.linearRampToValueAtTime(0, t + d);
+    const hum = m.hum; m.hum = null; setTimeout(() => { (hum || []).forEach(o => { try { o.stop(); } catch (e) { /* already stopped */ } }); }, d * 1000 + 100);
+  }
+  musicFall() {
+    const m = this._mu; if (!m || !m.on) return;
+    m.timers.forEach(clearTimeout); m.timers = [];
+    const ctx = m.ctx, t = ctx.currentTime;
+    // the spring runs down: three slow, sagging notes and a last low one
+    [[69, 0, .045], [68, .55, .04], [65, 1.25, .035], [57, 2.2, .05]].forEach(([n, dt, v]) => {
+      const fq = 440 * Math.pow(2, (n - 69) / 12), g = ctx.createGain(), o = ctx.createOscillator();
+      o.type = 'sine'; o.frequency.setValueAtTime(fq, t + dt); o.frequency.linearRampToValueAtTime(fq * .97, t + dt + 1.5);
+      g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(v, t + dt + .006); g.gain.exponentialRampToValueAtTime(.0005, t + dt + 2.2);
+      o.connect(g); g.connect(m.master); g.connect(m.wet); o.start(t + dt); o.stop(t + dt + 2.4);
+    });
+    if (m.humGain) { m.humGain.gain.setValueAtTime(m.humGain.gain.value, t); m.humGain.gain.linearRampToValueAtTime(0, t + 4); }
+    setTimeout(() => { if (this._mu === m && this.state.dead) this.musicStop(1.5); }, 4200);
+  }
   svgUrl(svg) { return 'url(data:image/svg+xml;base64,' + btoa(svg) + ')'; }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
   tallyW(n) { return n > 0 ? Math.ceil(n / 5) * 34 + 4 : 0; }
@@ -863,6 +933,7 @@ class Component extends DCLogic {
         // shows the joseki moves that would have fitted (every line still possible).
         const ids = [], spots = [];
         lines.forEach(l => { if (!ids.includes(l.jid)) ids.push(l.jid); const q = l.q[n0]; if (!spots.some(p => p.c === q.c && p.r === q.r)) spots.push({ c: q.c, r: q.r }); });
+        this.musicFall();
         this.setState({ dead: { ids: ids, spots: spots }, deadShow: false, survBest: Math.max(this.state.survBest || 0, this.survCorners()), wk: (this.state.wk || 0) + 1, wrong: { c: c, r: r }, msg: '', kind: '', tries: 0 });
         return;
       }
@@ -1023,7 +1094,7 @@ class Component extends DCLogic {
             pic: 'width:128px;height:128px;flex:none;background:' + this.sketchBoardBg(id, 128) + ' center/128px 128px no-repeat',
             nameStyle: "font-family:'Patrick Hand',Nunito,sans-serif;font-size:19px;line-height:1.08;margin-top:6px;color:#2d3042;text-align:center",
             mark: 'display:none',
-            act: () => this.setState({ screen: 'start', jid: id, pts: 0, review: false, mix: null, dead: null, deadShow: false, msg: '', kind: '', wrong: null, tries: 0 }) }));
+            act: () => { this.musicStop(); this.setState({ screen: 'start', jid: id, pts: 0, review: false, mix: null, dead: null, deadShow: false, msg: '', kind: '', wrong: null, tries: 0 }); } }));
         }
       }
       if (nn >= L && !s.dead) {
@@ -1192,11 +1263,11 @@ class Component extends DCLogic {
       bestAria: (s.survBest || 0) + ' corners',
       survTally: !(inLesson && s.mix) ? 'display:none' : 'position:absolute;left:24px;top:92px;z-index:2;pointer-events:none;height:30px;width:' + this.tallyW(survNow) + 'px;' + (survNow > 0 ? 'background:' + this.tallyBg(survNow) + ' left center/' + this.tallyW(survNow) + 'px 30px no-repeat' : ''),
       survTallyAria: survNow + ' corners survived',
-      mixStart: () => { const set = survSet; const sc = this.mixSched(set); this.setState(Object.assign({ screen: 'lesson', mix: { set: set }, survSet: set, dead: null, deadShow: false, quiz: null, review: false, stage: 3, intro: false, t: 1, round: 0, sched: sc, clean: 0, went: {}, help: false, exiting: false, pts: 0, n: 1, w: 1, q: 0, ph: 0, answered: null, elim: [], flash: null, msg: '', kind: '', wrong: null, tries: 0, rd: null, sadLast: false }, this.mixCorner(sc, 0))); },
+      mixStart: () => { this.musicStart(); const set = survSet; const sc = this.mixSched(set); this.setState(Object.assign({ screen: 'lesson', mix: { set: set }, survSet: set, dead: null, deadShow: false, quiz: null, review: false, stage: 3, intro: false, t: 1, round: 0, sched: sc, clean: 0, went: {}, help: false, exiting: false, pts: 0, n: 1, w: 1, q: 0, ph: 0, answered: null, elim: [], flash: null, msg: '', kind: '', wrong: null, tries: 0, rd: null, sadLast: false }, this.mixCorner(sc, 0))); },
       isMixPage: s.screen === 'mix' || !!s.turn,
       menuPage: 'position:absolute;inset:0;z-index:4;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjQiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgLjQ1ICAwIDAgMCAwIC40ICAwIDAgMCAwIC4zICAwIDAgMCAuMDkgMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWx0ZXI9InVybCgjbikiLz48L3N2Zz4=) #f8f4e9;transform-origin:0 100%;' + (s.turn === 'off' ? 'animation:pgoff .65s ease-in forwards;box-shadow:3px 2px 10px rgba(75,79,110,.18)' : (s.turn === 'on' ? 'animation:pgon .6s ease-out both;box-shadow:3px 2px 10px rgba(75,79,110,.18)' : '')),
-      toMix: () => { if (s.turn || s.climb) return; this.setState({ turn: 'off', climb: true }); setTimeout(() => this.setState({ screen: 'mix', turn: null, climb: false, survSet: this.survPick(this.state.learned) }), 650); },
-      mixBack: () => { if (s.turn || s.climb) return; this.setState({ climb: true }); setTimeout(() => { this.setState({ screen: 'menu', turn: 'on', climb: false }); setTimeout(() => this.setState({ turn: null }), 600); }, 450); },
+      toMix: () => { if (s.turn || s.climb) return; this.musicStart(); this.setState({ turn: 'off', climb: true }); setTimeout(() => this.setState({ screen: 'mix', turn: null, climb: false, survSet: this.survPick(this.state.learned) }), 650); },
+      mixBack: () => { if (s.turn || s.climb) return; this.musicStop(); this.setState({ climb: true }); setTimeout(() => { this.setState({ screen: 'menu', turn: 'on', climb: false }); setTimeout(() => this.setState({ turn: null }), 600); }, 450); },
       // Test switch for the owner only: three faint dots bottom left on the base open a slip with reset · half · full.
       // reset: nothing done, record wiped; half: the first two joseki done; full: all four done and a record of 3 corners.
       wallStyle: 'position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .4s ease;background:' + this.survWallBg() + ' center/100% 100% no-repeat;opacity:' + (s.screen === 'mix' || !!s.turn || survPlay ? 1 : 0),
