@@ -63,7 +63,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 </sc-if>
 <button class="pri" onClick="{{mixStart}}" style="margin-top:auto;margin-bottom:44px">Survive</button>
 </div>
-<button class="stp" aria-label="Turn back to the menu" onClick="{{mixBack}}" style="{{backTurnerStyle}}"></button>
+<button class="stp" aria-label="Turn back to base" onClick="{{mixBack}}" style="{{backTurnerStyle}}"></button>
 </sc-if>
 <sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
 <div style="{{menuPage}}">
@@ -86,7 +86,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <sc-if value="{{ isPicker }}" hint-placeholder-val="{{ false }}">
 <div style="height:100%;box-sizing:border-box;padding:56px 28px 32px;display:flex;flex-direction:column;gap:8px">
 <div style="display:flex;justify-content:flex-start;align-items:center;height:28px">
-<button class="mnu" onClick="{{toMenuFromPicker}}">Menu</button>
+<button class="mnu" onClick="{{toMenuFromPicker}}">Base</button>
 </div>
 <h1 style="margin:14px 0 20px;font-size:34px;line-height:1.1;color:#2d3042">{{josekiTitle}}</h1>
 <sc-for list="{{pickerList}}" as="k" hint-placeholder-count="4">
@@ -98,7 +98,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 
 <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
 <div style="height:100%;box-sizing:border-box;padding:56px 28px 40px;display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;align-items:center;height:28px"><button class="mnu" onClick="{{toMenu}}">Menu</button></div>
+<div style="display:flex;align-items:center;height:28px"><button class="mnu" onClick="{{toMenu}}">Base</button></div>
 <h1 style="margin:14px 0 0;font-size:38px;line-height:1.08;color:#2d3042">{{josekiTitle}}</h1>
 <div style="font-size:16px;line-height:1.5;color:#5a5f74;max-width:320px">{{josekiWhy}}</div>
 <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div style="{{thinkSpider}}"></div></div>
@@ -110,14 +110,14 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <div style="height:100%;box-sizing:border-box;padding:56px 25px 40px;display:flex;flex-direction:column">
 <sc-if value="{{ hdCur }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;justify-content:space-between;align-items:center;height:28px;flex:none">
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 <div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:22px;flex:1;text-align:center;color:#2d3042">{{lessonTitle}}</div>
 <div style="min-width:48px"></div>
 </div>
 </sc-if>
 <sc-if value="{{ hdX }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:none">
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 <div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:31px;line-height:1.1;color:#2d3042">{{headTitle}}</div>
 </div>
 </sc-if>
@@ -125,7 +125,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <div style="display:flex;align-items:center;gap:12px;height:48px;flex:none">
 <div style="{{headThumb}}"></div>
 <div style="flex:1;min-width:0;font-family:'Patrick Hand',Nunito,sans-serif;font-size:25px;line-height:1.1;color:#2d3042">{{headTitle}}</div>
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 </div>
 </sc-if>
 <sc-if value="{{ isThread }}" hint-placeholder-val="{{ false }}">
@@ -157,14 +157,14 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <div style="height:100%;box-sizing:border-box;padding:56px 25px 28px;display:flex;flex-direction:column">
 <sc-if value="{{ hdCur }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;justify-content:space-between;align-items:center;height:28px;flex:none">
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 <div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:22px;flex:1;text-align:center;color:#2d3042">{{lessonTitle}}</div>
 <div style="min-width:48px"></div>
 </div>
 </sc-if>
 <sc-if value="{{ hdX }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:none">
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 <div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:31px;line-height:1.1;color:#2d3042">{{headTitle}}</div>
 </div>
 </sc-if>
@@ -172,7 +172,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <div style="display:flex;align-items:center;gap:12px;height:48px;flex:none">
 <div style="{{headThumb}}"></div>
 <div style="flex:1;min-width:0;font-family:'Patrick Hand',Nunito,sans-serif;font-size:25px;line-height:1.1;color:#2d3042">{{headTitle}}</div>
-<button class="mnu" onClick="{{toMenu}}" aria-label="Back to menu">Menu</button>
+<button class="mnu" onClick="{{toMenu}}" aria-label="Back to base">Base</button>
 </div>
 </sc-if>
 <sc-if value="{{ isThread }}" hint-placeholder-val="{{ false }}">
@@ -1336,7 +1336,7 @@ class Component extends DCLogic {
       msg: s.msg, msgStyle: 'min-height:44px;box-sizing:border-box;border-radius:16px 12px 18px 13px/13px 18px 12px 16px;' + (s.msg ? 'border:1.8px solid ' + (s.kind === 'ok' ? '#2f9e6a' : '#d9553b') + ';' : '') + 'padding:' + (s.msg ? '10px 14px' : '0') + ';font-size:14px;font-weight:700;line-height:1.35;background:' + msgBg + ';color:' + msgFg,
       resultTitle: thr ? 'Well spun.' : (s.review ? 'Review done!' : 'Passed!'),
       resultText: s.review ? 'Refreshed.' : J.title,
-      resultButton: 'Back to menu',
+      resultButton: 'Back to base',
       resultAction: () => this.setState({ screen: 'menu' })
     };
   }

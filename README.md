@@ -106,7 +106,7 @@ A spider walks along one pencil thread through the four steps, tangles turn into
 end she rappels down. Progress is saved on the device. Spaced repetition and variations are still to come
 (see "Not built yet" in [CLAUDE.md](CLAUDE.md)).
 
-**Joseki survival mode:** once two joseki are done, turn the menu page by its folded corner. Up to four random joseki
+**Joseki survival mode:** once two joseki are done, turn the main page (the base) by its folded corner. Up to four random joseki
 you know are mixed like in a real game: no name, no hints, any move that belongs to one of them counts, and the
 opponent answers with any of them. At the end of each corner you say which joseki it was. One move that isn't a joseki
 move breaks the spider's thread and ends the run; the app then shows which joseki you could have played, and a tap
