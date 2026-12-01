@@ -71,7 +71,9 @@ among the lines still possible (`mixLines`). The board is as large as the larges
 no thread, no stage line, no hints what to play: only the opponent's last move (`did`), plus "How do you want to
 respond?" on the player's first move. The corners survived so far stand as tally marks under "Base"; the spider hangs
 still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
-"Which joseki was it?" with the spider sketches as before, then "Next corner". **One wrong move ends the run:** the
+"Which joseki did you play?" with the spider sketches on index cards (2×2 like the survival page, slightly tilted, room
+between them). A wrong pick goes pale with one red stroke across; after the right pick only that card stays, a little
+larger, with a green tick, then the one-line explanation and "Keep surviving". **One wrong move ends the run:** the
 stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
 the spider falls slowly (1.5 s) to the bottom right of the screen and lands on her back. No other text: while she is
 still falling (after 0.8 s) the board shrinks a little to the top, then "You could have played:"

@@ -71,7 +71,7 @@ function morphChildren(oldP, newP) {
 }
 
 function mount(root, Comp) {
-  const comp = new Comp({}), tpl = document.getElementById('tpl');  window.__c = comp;
+  const comp = new Comp({}), tpl = document.getElementById('tpl');
   if (location.search.includes('reset')) { try { localStorage.removeItem(STORE); localStorage.removeItem(BEST_STORE); localStorage.removeItem('joseki.mix'); } catch (e) { /* ignore */ } }
   try { const saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (saved) comp.state.learned = saved; } catch (e) { /* ignore */ }
   try { const best = JSON.parse(localStorage.getItem(BEST_STORE) || '0'); if (best > 0) comp.state.survBest = best; } catch (e) { /* ignore */ }
