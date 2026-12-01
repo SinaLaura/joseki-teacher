@@ -1006,7 +1006,8 @@ class Component extends DCLogic {
     const exiting = !!s.exiting;
     // Train: she sits on the tangle of the corner being played (the first one as soon as Train starts),
     // stays on it while its web is spun, then moves on to the next tangle with the next corner.
-    if (st === 3) sxPos = exiting ? 440 : cleanNow ? TX[cleanTot - 1] : TX[Math.min(cleanTot, 2)];
+    // Extra corners ("One more corner") keep her on the last tangle.
+    if (st === 3) sxPos = exiting ? 440 : TX[Math.min(cleanNow ? cleanTot - 1 : cleanTot, 2)];
     const hangLen = ({ menu: 100, mix: 100, picker: 50, start: 40, result: 110 })[s.screen] || 60;
     return {
       isThread: thr && !s.mix, isStrip: this.props.row === 'strip',
