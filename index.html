@@ -56,6 +56,8 @@
 </sc-for>
 </div>
 <button class="stp" aria-label="Turn the page" onClick="{{toMix}}" style="{{turnerStyle}}"></button>
+<button class="stp" aria-label="Test modes" onClick="{{testToggle}}" style="{{testDots}}"></button>
+<sc-if value="{{ testOpen }}" hint-placeholder-val="{{ false }}"><div style="{{testSlip}}"><sc-for list="{{testModes}}" as="tm" hint-placeholder-count="3"><button class="stp" onClick="{{tm.act}}" style="{{tm.style}}">{{tm.t}}</button></sc-for></div></sc-if>
 </div>
 </sc-if>
 

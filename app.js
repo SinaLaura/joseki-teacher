@@ -354,6 +354,7 @@ class Component extends DCLogic {
       : '<circle cx="28" cy="31.5" r="1.6" fill="' + F + '"/><circle cx="36" cy="31.5" r="1.6" fill="' + F + '"/><path d="M28.5 36Q32 39.5 35.5 36" fill="none" stroke="' + F + '" stroke-width="1.3" stroke-linecap="round"/>';
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + (dead ? '<g transform="rotate(180 32 34)">' + g + '</g>' : g) + face + '</svg>') + ')';
   }
+  svgUrl(svg) { return 'url(data:image/svg+xml;base64,' + btoa(svg) + ')'; }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
   tallyW(n) { return n > 0 ? Math.ceil(n / 5) * 34 + 4 : 0; }
   tallyBg(n) {
@@ -1143,6 +1144,20 @@ class Component extends DCLogic {
       menuPage: 'position:absolute;inset:0;z-index:4;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjQiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgLjQ1ICAwIDAgMCAwIC40ICAwIDAgMCAwIC4zICAwIDAgMCAuMDkgMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWx0ZXI9InVybCgjbikiLz48L3N2Zz4=) #f8f4e9;transform-origin:0 100%;' + (s.turn === 'off' ? 'animation:pgoff .65s ease-in forwards;box-shadow:3px 2px 10px rgba(75,79,110,.18)' : (s.turn === 'on' ? 'animation:pgon .6s ease-out both;box-shadow:3px 2px 10px rgba(75,79,110,.18)' : '')),
       toMix: () => { if (s.turn || s.climb) return; this.setState({ turn: 'off', climb: true }); setTimeout(() => this.setState({ screen: 'mix', turn: null, climb: false, survSet: this.survPick(this.state.learned) }), 650); },
       mixBack: () => { if (s.turn || s.climb) return; this.setState({ climb: true }); setTimeout(() => { this.setState({ screen: 'menu', turn: 'on', climb: false }); setTimeout(() => this.setState({ turn: null }), 600); }, 450); },
+      // Test switch for the owner only: three faint dots bottom left on the base open a slip with reset · half · full.
+      // reset: nothing done, record wiped; half: the first two joseki done; full: all four done and a record of 3 corners.
+      testOpen: !!s.testOpen,
+      testToggle: () => this.setState({ testOpen: !s.testOpen }),
+      testDots: 'position:absolute;left:10px;bottom:6px;z-index:5;width:44px;height:30px;padding:0;border:0;opacity:.7;background:' + this.svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 8"><circle cx="4" cy="4.2" r="1.5" fill="#b9bccb"/><circle cx="12" cy="3.6" r="1.4" fill="#b9bccb"/><circle cx="20" cy="4.4" r="1.5" fill="#b9bccb"/></svg>') + ' center/24px 8px no-repeat',
+      testSlip: 'position:absolute;left:14px;bottom:46px;z-index:5;width:210px;height:52px;box-sizing:border-box;padding:6px 14px 8px;display:flex;justify-content:space-between;align-items:center;transform:rotate(-1.5deg);animation:fadein .25s ease;background:' + this.svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 52" preserveAspectRatio="none"><path d="M4 6L206 3L207 47Q150 50 100 46Q50 50 3 48Z" fill="#fffdf6"/><path d="M3 6.4Q100 4.2 207 3M206 2Q207.5 25 207 47M4 5Q2.6 27 3 48M207 47Q150 50 100 46Q50 50 3 48" fill="none" stroke="#4b4f6e" stroke-width="1.1" stroke-linecap="round" opacity=".4"/></svg>') + ' center/100% 100% no-repeat',
+      testModes: (() => {
+        const all = ['j33', 'j44', 'j34', 'j34h'], n = all.filter(k => s.learned && s.learned[k]).length;
+        const cur = n === 0 && !s.survBest ? 'reset' : (n === 2 && s.learned.j33 && s.learned.j44 ? 'half' : (n === 4 ? 'full' : ''));
+        const set = { reset: [], half: ['j33', 'j44'], full: all };
+        return ['reset', 'half', 'full'].map(t => ({ t: t,
+          act: () => this.setState({ testOpen: false, learned: set[t].reduce((o, k) => Object.assign(o, { [k]: true }), {}), survBest: t === 'full' ? 3 : 0, survSet: null, mix: null, dead: null }),
+          style: "border:0;padding:0 4px 4px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:20px;line-height:1.1;color:" + (t === cur ? '#2d3042' : '#8a8ea6') + ';background:' + (t === cur ? this.svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 6" preserveAspectRatio="none"><path d="M1 3.6C22 2.4 58 3.4 99 1.8" fill="none" stroke="#4b4f6e" stroke-width="1.6" stroke-linecap="round"/></svg>') + ' left bottom/100% 6px no-repeat' : 'none') }));
+      })(),
       turnerStyle: (Object.keys(s.learned || {}).filter(k => s.learned[k]).length < 2 ? 'display:none;' : '') + 'position:absolute;right:0;bottom:0;z-index:3;width:132px;height:132px;padding:0;border:0;box-shadow:none;border-radius:0;background:' + this.turnerBg() + ' right bottom/132px 132px no-repeat',
       tagline, vA: this.props.variant !== 'b', pkClass: this.props.variant === 'b' ? 'pkb' : 'pk', ruleStyle: 'height:8px;flex:none;margin:8px 0;background:' + this.trackBg() + ' center/100% 6px no-repeat',
       isMenu: s.screen === 'menu', isPicker: s.screen === 'picker', isStart: s.screen === 'start', isIntro: inLesson && s.intro && (this.props.intro || 'board') !== 'board', isLesson: inLesson && (!s.intro || (this.props.intro || 'board') === 'board'), isResult: s.screen === 'result',
