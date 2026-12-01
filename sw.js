@@ -1,5 +1,6 @@
-// Network first, so updates show up right away; the cache is the offline fallback.
-const CACHE = "joseki-v6";
+// Network first, so updates show up right away; the cache is the offline fallback. The network request skips the
+// browser cache (GitHub Pages lets browsers keep files for 10 minutes), so a new deploy shows up on the next start.
+const CACHE = "joseki-v7";
 const FILES = ["./", "index.html", "app.js", "style.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "version.js"];
 
 self.addEventListener("install", (e) => {
@@ -15,7 +16,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
