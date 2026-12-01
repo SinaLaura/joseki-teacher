@@ -106,8 +106,8 @@
 <sc-if value="{{ isThread }}" hint-placeholder-val="{{ false }}">
 <div style="{{threadBox}}">
 <div style="{{threadInk}}"></div>
-<sc-for list="{{threadKnots}}" as="tk" hint-placeholder-count="3"><div style="{{tk.style}}"></div></sc-for>
-<sc-for list="{{threadTangles}}" as="tg" hint-placeholder-count="3"><div style="{{tg.style}}"></div></sc-for>
+<sc-for list="{{threadKnots}}" as="tk" hint-placeholder-count="3"><button class="stp" aria-label="{{tk.label}}" onClick="{{tk.act}}" style="{{tk.style}}"></button></sc-for>
+<sc-for list="{{threadTangles}}" as="tg" hint-placeholder-count="3"><button class="stp" aria-label="Train" onClick="{{tg.act}}" style="{{tg.style}}"></button></sc-for>
 <sc-for list="{{threadLabels}}" as="tl" hint-placeholder-count="4"><button class="stp" onClick="{{tl.act}}" style="{{tl.style}}">{{tl.t}}</button></sc-for>
 <div style="{{threadWalker}}"></div>
 </div>
@@ -153,8 +153,8 @@
 <sc-if value="{{ isThread }}" hint-placeholder-val="{{ false }}">
 <div style="{{threadBox}}">
 <div style="{{threadInk}}"></div>
-<sc-for list="{{threadKnots}}" as="tk" hint-placeholder-count="3"><div style="{{tk.style}}"></div></sc-for>
-<sc-for list="{{threadTangles}}" as="tg" hint-placeholder-count="3"><div style="{{tg.style}}"></div></sc-for>
+<sc-for list="{{threadKnots}}" as="tk" hint-placeholder-count="3"><button class="stp" aria-label="{{tk.label}}" onClick="{{tk.act}}" style="{{tk.style}}"></button></sc-for>
+<sc-for list="{{threadTangles}}" as="tg" hint-placeholder-count="3"><button class="stp" aria-label="Train" onClick="{{tg.act}}" style="{{tg.style}}"></button></sc-for>
 <sc-for list="{{threadLabels}}" as="tl" hint-placeholder-count="4"><button class="stp" onClick="{{tl.act}}" style="{{tl.style}}">{{tl.t}}</button></sc-for>
 <div style="{{threadWalker}}"></div>
 </div>
