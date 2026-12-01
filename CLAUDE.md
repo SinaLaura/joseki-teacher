@@ -63,7 +63,8 @@ bottom right of the menu turns the page (a dog-ear at the bottom left turns back
 corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`; both only once at least
 one corner was survived), then "Survive" (the start button). Survival mode has its own spider (`survSpider`, only here: on this page,
 during play and when she falls): rounder and plainer than the sensei, light grey-blue body, dot eyes, eight curved
-legs. She hangs over the page as on the menu. Each corner: a random joseki of the run gives the first stone, random corner
+legs. She hangs over the page as on the menu. When the page is turned, the spider of the old page climbs up out of
+sight first, then the other one lets herself down (both ways). Each corner: a random joseki of the run gives the first stone, random corner
 and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
 images is a line; any move that continues a line fitting all stones so far is right, and the computer picks at random
 among the lines still possible (`mixLines`). The board is as large as the largest joseki of the run needs. No title,
