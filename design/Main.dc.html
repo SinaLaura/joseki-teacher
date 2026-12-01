@@ -53,6 +53,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <h1 style="margin:0;padding-right:58px;font-size:33px;line-height:1.1;color:#2d3042;white-space:nowrap">Joseki survival mode</h1>
 <div style="margin:4px 0 0;padding-right:58px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:20px;white-space:nowrap;line-height:1.15;color:#4b4f6e">Play only joseki or the spider falls.</div>
 <div style="{{survBox}}" role="img" aria-label="{{survAria}}">
+<div style="{{survSheet}}"></div><div style="{{survTapeA}}"></div><div style="{{survTapeB}}"></div>
 <sc-for list="{{survCards}}" as="m" hint-placeholder-count="4">
 <div style="{{m.cardStyle}}"><div style="{{m.thumbStyle}}"></div><div style="{{m.nameStyle}}">{{m.name}}</div></div>
 </sc-for>
@@ -486,7 +487,8 @@ class Component extends DCLogic {
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132">' + g + '</svg>') + ')';
   }
   // Joseki survival: an index card drawn in pencil (crooked sides that overshoot a little, a faint shadow line)
-  cardBg(seed) {
+  cardBg(seed, op) {
+    op = op || .78;
     const D = '#4b4f6e', f = (x) => Math.round(x * 10) / 10;
     const rn = (n) => { const x = Math.sin((n + seed) * 47.3 + 2.1) * 43758.5453; return x - Math.floor(x) - 0.5; };
     const c = [[6 + rn(1), 7 + rn(2)], [155 + rn(3), 5 + rn(4)], [156 + rn(5), 205 + rn(6)], [5 + rn(7), 206 + rn(8)]];
@@ -495,9 +497,9 @@ class Component extends DCLogic {
       const a = c[k], b = c[(k + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
       const s0 = [a[0] - ux * (2 + rn(10 + k)), a[1] - uy * (2 + rn(10 + k))], s1 = [b[0] + ux * (1.5 + rn(20 + k)), b[1] + uy * (1.5 + rn(20 + k))];
       const m = [(s0[0] + s1[0]) / 2 - uy * rn(30 + k) * 3, (s0[1] + s1[1]) / 2 + ux * rn(30 + k) * 3];
-      g += '<path d="M' + f(s0[0]) + ' ' + f(s0[1]) + 'Q' + f(m[0]) + ' ' + f(m[1]) + ' ' + f(s1[0]) + ' ' + f(s1[1]) + '" fill="none" stroke="' + D + '" stroke-width="' + f(1.5 + rn(40 + k) * 0.6) + '" stroke-linecap="round" opacity=".78"/>';
+      g += '<path d="M' + f(s0[0]) + ' ' + f(s0[1]) + 'Q' + f(m[0]) + ' ' + f(m[1]) + ' ' + f(s1[0]) + ' ' + f(s1[1]) + '" fill="none" stroke="' + D + '" stroke-width="' + f(1.5 + rn(40 + k) * 0.6) + '" stroke-linecap="round" opacity="' + op + '"/>';
     }
-    g += '<path d="M10 209Q80 207.5 158 208M159 10Q160 110 159.5 207" fill="none" stroke="' + D + '" stroke-width="2.4" stroke-linecap="round" opacity=".16"/>';
+    g += '<path d="M10 209Q80 207.5 158 208M159 10Q160 110 159.5 207" fill="none" stroke="' + D + '" stroke-width="2.4" stroke-linecap="round" opacity="' + f(op * .2) + '"/>';
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 212">' + g + '</svg>') + ')';
   }
   // Joseki survival: her own spider, a little rounder and plainer than the sensei: light body, dot eyes, eight curved
@@ -1286,12 +1288,16 @@ class Component extends DCLogic {
       introCalm: this.props.intro === 'calm', introBtn: this.props.intro !== 'calm',
       isDemo: !!this.props.demo, demoNext: () => this.demoStep(),
       backTurnerStyle: 'position:absolute;left:0;bottom:0;z-index:3;width:132px;height:132px;padding:0;border:0;box-shadow:none;border-radius:0;transform:scaleX(-1);background:' + this.turnerBg() + ' right bottom/132px 132px no-repeat',
-      survBox: 'position:relative;width:334px;flex:none;margin:22px 0 18px;height:' + (Math.ceil(survSet.length / 2) * 226 + 8) + 'px',
+      // the joseki of this run, drawn on one sheet of paper taped to the page: it reads as this run's list, not as buttons
+      survBox: 'position:relative;width:334px;flex:none;margin:22px 0 22px;pointer-events:none;height:' + (Math.ceil(survSet.length / 2) * 178 + 36) + 'px',
+      survSheet: 'position:absolute;inset:0;transform:rotate(-1.2deg);background:' + this.cardBg(41, .42) + ' center/100% 100% no-repeat',
+      survTapeA: 'position:absolute;left:-14px;top:-4px;width:64px;height:20px;transform:rotate(-32deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
+      survTapeB: 'position:absolute;right:-16px;bottom:-4px;width:64px;height:20px;transform:rotate(-28deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
       survAria: survSet.map(id => this.data()[id].title).join(', '),
-      survCards: survSet.map((id, k) => { const sp = [[2, 0, -5], [170, 16, 4], [8, 226, 3], [168, 240, -4]][k]; return { name: this.data()[id].short,
-        cardStyle: 'position:absolute;left:' + sp[0] + 'px;top:' + sp[1] + 'px;width:160px;height:210px;box-sizing:border-box;padding:14px 10px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(' + sp[2] + 'deg);background:' + this.cardBg(k * 11 + 3) + ' center/160px 210px no-repeat',
-        thumbStyle: 'width:128px;height:128px;flex:none;background:' + this.thumbBg(id) + ' center/128px 128px no-repeat',
-        nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:19px;line-height:1.05;color:#2d3042;text-align:center" }; }),
+      survCards: survSet.map((id, k) => ({ name: this.data()[id].short,
+        cardStyle: 'position:absolute;left:' + (k % 2 ? 166 : 18) + 'px;top:' + (Math.floor(k / 2) * 178 + 22) + 'px;width:150px;box-sizing:border-box;padding:6px 8px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(-1.2deg)',
+        thumbStyle: 'width:112px;height:112px;flex:none;opacity:.8;background:' + this.thumbBg(id) + ' center/112px 112px no-repeat',
+        nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:18px;line-height:1.05;color:#4b4f6e;text-align:center" })),
       hasBest: (s.survBest || 0) >= 1,
       bestTally: 'width:' + Math.max(this.tallyW(s.survBest || 0), 1) + 'px;height:30px;flex:none;margin:4px 0 0 -4px;background:' + ((s.survBest || 0) > 0 ? this.tallyBg(s.survBest) + ' left center/' + this.tallyW(s.survBest) + 'px 30px no-repeat' : 'none'),
       bestAria: (s.survBest || 0) + ' corners',
