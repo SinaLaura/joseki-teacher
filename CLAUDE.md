@@ -61,7 +61,7 @@ bottom right of the menu turns the page (a dog-ear at the bottom left turns back
 "Play only joseki or the spider falls.", then the joseki of this run as hand-drawn index cards lying a little crooked
 (no choice: up to four random finished joseki, picked anew each time the page is turned, `survPick`), then "Most
 corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`; both only once at least
-one corner was survived), then "Start". Survival mode has its own spider (`survSpider`, only here: on this page,
+one corner was survived), then "Survive" (the start button). Survival mode has its own spider (`survSpider`, only here: on this page,
 during play and when she falls): rounder and plainer than the sensei, light grey-blue body, dot eyes, eight curved
 legs. She hangs over the page as on the menu. Each corner: a random joseki of the run gives the first stone, random corner
 and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
@@ -72,7 +72,7 @@ respond?" on the player's first move. The corners survived so far stand as tally
 still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
 "Which joseki was it?" with the spider sketches as before, then "Next corner". **One wrong move ends the run:** the
 stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
-the spider falls onto her back. No other text: the board shrinks a little to the top, then "You could have played:"
+the spider falls slowly (1.5 s) to the bottom right of the screen and lands on her back. No other text: the board shrinks a little to the top, then "You could have played:"
 and a card (board picture and full name) for every joseki that would have fitted. Tapping a card opens that joseki on
 the first page. "Menu" leads back to the survival page.
 

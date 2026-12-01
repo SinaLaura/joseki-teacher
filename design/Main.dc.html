@@ -60,7 +60,7 @@ button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-l
 <div style="font-family:'Patrick Hand',Nunito,sans-serif;font-size:21px;line-height:1.1;color:#5a5f74">Most corners survived</div>
 <div style="{{bestTally}}" role="img" aria-label="{{bestAria}}"></div>
 </sc-if>
-<button class="pri" onClick="{{mixStart}}" style="margin-top:auto;margin-bottom:44px">Start</button>
+<button class="pri" onClick="{{mixStart}}" style="margin-top:auto;margin-bottom:44px">Survive</button>
 </div>
 <button class="stp" aria-label="Turn back to the menu" onClick="{{mixBack}}" style="{{backTurnerStyle}}"></button>
 </sc-if>
@@ -1124,7 +1124,7 @@ class Component extends DCLogic {
       if (s.mix && s.dead) {
         // the spider falls first; then the board shrinks to the top and the joseki that would have fitted appear
         const dk = s.round + '|' + s.wk;
-        if (!s.deadShow) this.later('dead', dk, 1500, () => { const t = this.state; if (t.screen === 'lesson' && t.dead && t.round + '|' + t.wk === dk) this.setState({ deadShow: true }); });
+        if (!s.deadShow) this.later('dead', dk, 1900, () => { const t = this.state; if (t.screen === 'lesson' && t.dead && t.round + '|' + t.wk === dk) this.setState({ deadShow: true }); });
         else {
           showQuiz = true;
           quizItems = s.dead.ids.map((id, k) => ({ name: this.data()[id].title, style: 'position:relative;border:0;padding:14px 10px 0;margin:0 5px;box-sizing:border-box;width:160px;height:210px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:rotate(' + [-3, 3, -2, 2][k % 4] + 'deg);background:' + this.cardBg(k * 7 + 5) + ' center/160px 210px no-repeat',
@@ -1310,9 +1310,9 @@ class Component extends DCLogic {
       introTitle: intros[st].t, introText: intros[st].d, introButton: intros[st].b,
       lessonTitle: s.review ? 'Review' : J.short, josekiTitle: J.title,
       sideStyle: 'flex:none;width:26px;height:26px;border-radius:13px;box-sizing:border-box;margin-top:1px;' + (st === 1 ? 'display:none' : (white ? 'background:#fff;border:2px solid #2d3042' : 'background:#2d3042')),
-      hangStyle: survPlay ? 'position:absolute;z-index:6;pointer-events:none;top:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center' : (s.screen !== 'menu' && s.screen !== 'mix' ? 'display:none' : 'position:absolute;z-index:6;pointer-events:none;top:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center;transform-origin:27px 0;animation:swing 2.4s ease-in-out infinite'),
+      hangStyle: survPlay ? 'position:absolute;z-index:6;pointer-events:none;top:0;bottom:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center' : (s.screen !== 'menu' && s.screen !== 'mix' ? 'display:none' : 'position:absolute;z-index:6;pointer-events:none;top:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center;transform-origin:27px 0;animation:swing 2.4s ease-in-out infinite'),
       threadStyle: 'width:6px;background:' + this.threadBg() + ' center top/6px 22px repeat-y;height:' + (fell ? 22 : hangLen) + 'px;' + (survPlay ? '' : 'animation:l' + hangLen + ' 2.2s ease-out'),
-      bugStyle: survPlay || s.screen === 'mix' ? 'flex:none;width:54px;height:54px;margin-top:-22px;background:' + this.survSpider(fell) + ' center/54px no-repeat' + (survPlay ? ';transition:transform .7s cubic-bezier(.55,0,1,.45);transform:' + (fell ? 'translate(-6px,150px) rotate(-8deg)' : 'none') : '') : 'flex:none;width:54px;height:54px;margin-top:-17px;background:' + this.sketchSpider() + ' center/64px no-repeat',
+      bugStyle: survPlay || s.screen === 'mix' ? 'flex:none;width:54px;height:54px;margin-top:-22px;background:' + this.survSpider(fell) + ' center/54px no-repeat' + (survPlay ? ';position:absolute;left:0;margin:0;transition:top 1.5s cubic-bezier(.5,0,.9,.6),transform 1.5s ease-in;top:' + (fell ? 'calc(100% - 84px);transform:translateX(-6px) rotate(-8deg)' : (hangLen - 22) + 'px;transform:none') : '') : 'flex:none;width:54px;height:54px;margin-top:-17px;background:' + this.sketchSpider() + ' center/64px no-repeat',
       josekiWhy: J.why, thinkSpider: 'width:100%;max-width:330px;height:220px;flex:none;background:' + this.sketch(s.jid) + ' center/contain no-repeat',
       logoSpider: 'width:44px;height:44px;margin:-5px;background:' + this.sketchSpider() + ' center/52px no-repeat', heroSpider: 'width:130px;height:130px;margin:-10px;animation:drop .5s ease-out;background:' + this.sketchSpider() + ' center/150px no-repeat', resultSpider: thr ? 'display:none' : 'width:150px;height:150px;background:' + this.sketchSpider() + ' center/170px no-repeat;animation:hop .6s ease-in-out 2',
       barBox: (st === 1 || thr) ? 'display:none' : 'position:relative;height:44px;width:100%;background:' + this.barSvg(false) + ' left 29px/342px 8px no-repeat',
