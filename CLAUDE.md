@@ -65,7 +65,9 @@ three with the third centered below)
 corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`; both only once at least
 one corner was survived), then "Survive" (the start button). Survival mode has its own spider (`survSpider`, only here: on this page,
 during play and when she falls): rounder and plainer than the sensei, light grey-blue body, dot eyes, eight curved
-legs. She hangs over the page as on the base. When the page is turned, the spider of the old page climbs up out of
+legs. She hangs over the page as on the base. Survival screens (this page and every play screen of a run) sit on a very
+faint prison wall (`survWallBg`): no lines, the paper a touch cooler, soft blotches, faint damp patches, a few tiny
+chipped spots. When the page is turned, the spider of the old page climbs up out of
 sight first, then the other one lets herself down (both ways). Each corner: a random joseki of the run gives the first stone, random corner
 and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
 images is a line; any move that continues a line fitting all stones so far is right, and the computer picks at random
@@ -73,7 +75,7 @@ among the lines still possible (`mixLines`). The board is as large as the larges
 no thread, no stage line, no hints what to play: only the opponent's last move (`did`), plus "How do you want to
 respond?" on the player's first move. The corners survived so far stand as tally marks under "Base"; the spider hangs
 still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
-"Which joseki did you play?" with the spider sketches on index cards (2×2 like the survival page, slightly tilted, room
+"Which joseki did you play?" (the small board shows only the lines the played joseki needs) with the spider sketches on index cards (2×2 like the survival page, slightly tilted, room
 between them). A wrong pick goes pale with one red stroke across; after the right pick only that card stays, a little
 larger, with a green tick, then the one-line explanation and "Keep surviving". **One wrong move ends the run:** the
 stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
