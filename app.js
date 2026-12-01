@@ -322,7 +322,7 @@ class Component extends DCLogic {
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132">' + g + '</svg>') + ')';
   }
   // Joseki survival: an index card drawn in pencil (crooked sides that overshoot a little, a faint shadow line)
-  cardBg(seed, op) {
+  cardBg(seed, op, stretch) {
     op = op || .78;
     const D = '#4b4f6e', f = (x) => Math.round(x * 10) / 10;
     const rn = (n) => { const x = Math.sin((n + seed) * 47.3 + 2.1) * 43758.5453; return x - Math.floor(x) - 0.5; };
@@ -335,7 +335,7 @@ class Component extends DCLogic {
       g += '<path d="M' + f(s0[0]) + ' ' + f(s0[1]) + 'Q' + f(m[0]) + ' ' + f(m[1]) + ' ' + f(s1[0]) + ' ' + f(s1[1]) + '" fill="none" stroke="' + D + '" stroke-width="' + f(1.5 + rn(40 + k) * 0.6) + '" stroke-linecap="round" opacity="' + op + '"/>';
     }
     g += '<path d="M10 209Q80 207.5 158 208M159 10Q160 110 159.5 207" fill="none" stroke="' + D + '" stroke-width="2.4" stroke-linecap="round" opacity="' + f(op * .2) + '"/>';
-    return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 212">' + g + '</svg>') + ')';
+    return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 212"' + (stretch ? ' preserveAspectRatio="none"' : '') + '>' + g + '</svg>') + ')';
   }
   // Joseki survival: her own spider, a little rounder and plainer than the sensei: light body, dot eyes, eight curved
   // legs. When the thread breaks she lies on her back, legs up, eyes closed.
@@ -1091,7 +1091,7 @@ class Component extends DCLogic {
     // Extra corners ("One more corner") keep her on the last tangle.
     if (st === 3) sxPos = exiting ? 440 : TX[Math.min(cleanNow ? cleanTot - 1 : cleanTot, 2)];
     const hangLen = ({ menu: 100, mix: 100, picker: 50, start: 40, result: 110 })[s.screen] || 60;
-    const survSet = s.survSet && s.survSet.length ? s.survSet : this.survPick(s.learned).slice(0, 4), survNow = this.survCorners();
+    const survSet = s.survSet && s.survSet.length ? s.survSet : this.survPick(s.learned).slice(0, 4), survNow = this.survCorners(), survT = survSet.length <= 2 ? 140 : 112; // two joseki: larger pictures
     const survPlay = inLesson && !!s.mix, fell = survPlay && !!s.dead;
     return {
       isThread: thr && !s.mix, isStrip: this.props.row === 'strip',
@@ -1125,14 +1125,14 @@ class Component extends DCLogic {
       isDemo: !!this.props.demo, demoNext: () => this.demoStep(),
       backTurnerStyle: 'position:absolute;left:0;bottom:0;z-index:3;width:132px;height:132px;padding:0;border:0;box-shadow:none;border-radius:0;transform:scaleX(-1);background:' + this.turnerBg() + ' right bottom/132px 132px no-repeat',
       // the joseki of this run, drawn on one sheet of paper taped to the page: it reads as this run's list, not as buttons
-      survBox: 'position:relative;width:334px;flex:none;margin:22px 0 22px;pointer-events:none;height:' + (Math.ceil(survSet.length / 2) * 178 + 36) + 'px',
-      survSheet: 'position:absolute;inset:0;transform:rotate(-1.2deg);background:' + this.cardBg(41, .42) + ' center/100% 100% no-repeat',
+      survBox: 'position:relative;width:334px;flex:none;margin:22px 0 22px;pointer-events:none;height:' + (Math.ceil(survSet.length / 2) * (survT + 66) + 36) + 'px',
+      survSheet: 'position:absolute;inset:0;transform:rotate(-1.2deg);background:' + this.cardBg(41, .42, true) + ' center/100% 100% no-repeat',
       survTapeA: 'position:absolute;left:-14px;top:-4px;width:64px;height:20px;transform:rotate(-32deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
       survTapeB: 'position:absolute;right:-16px;bottom:-4px;width:64px;height:20px;transform:rotate(-28deg);background:rgba(214,206,182,.55);box-shadow:0 0 0 .5px rgba(75,79,110,.12)',
       survAria: survSet.map(id => this.data()[id].title).join(', '),
       survCards: survSet.map((id, k) => ({ name: this.data()[id].short,
-        cardStyle: 'position:absolute;left:' + (k % 2 ? 166 : 18) + 'px;top:' + (Math.floor(k / 2) * 178 + 22) + 'px;width:150px;box-sizing:border-box;padding:6px 8px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(-1.2deg)',
-        thumbStyle: 'width:112px;height:112px;flex:none;opacity:.8;background:' + this.thumbBg(id) + ' center/112px 112px no-repeat',
+        cardStyle: 'position:absolute;left:' + (survSet.length === 3 && k === 2 ? 92 : (survT > 112 ? (k % 2 ? 167 : 7) : (k % 2 ? 166 : 18))) + 'px;top:' + (Math.floor(k / 2) * (survT + 66) + 22) + 'px;width:' + (survT > 112 ? 160 : 150) + 'px;box-sizing:border-box;padding:6px 8px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(-1.2deg)',
+        thumbStyle: 'width:' + survT + 'px;height:' + survT + 'px;flex:none;opacity:.8;background:' + this.thumbBg(id) + ' center/' + survT + 'px ' + survT + 'px no-repeat',
         nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:18px;line-height:1.05;color:#4b4f6e;text-align:center" })),
       hasBest: (s.survBest || 0) >= 1,
       bestTally: 'width:' + Math.max(this.tallyW(s.survBest || 0), 1) + 'px;height:30px;flex:none;margin:4px 0 0 -4px;background:' + ((s.survBest || 0) > 0 ? this.tallyBg(s.survBest) + ' left center/' + this.tallyW(s.survBest) + 'px 30px no-repeat' : 'none'),

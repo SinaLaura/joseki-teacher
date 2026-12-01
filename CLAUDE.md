@@ -59,7 +59,8 @@ last move (again after "White is thinking …"), then the button "Good." ends Pi
 **Joseki survival mode** (the second page of the base, it replaced "Train freely"): once two joseki are done, a dog-ear at the
 bottom right of the base turns the page (a dog-ear at the bottom left turns back). Heading "Joseki survival mode", line
 "Play only joseki or the spider falls.", then the joseki of this run drawn on one sheet of paper taped to the page (board picture and name
-fully visible, softer pencil, nothing that looks tappable)
+fully visible, softer pencil, nothing that looks tappable; the sheet fits the count: two joseki side by side and larger,
+three with the third centered below)
 (no choice: up to four random finished joseki, picked anew each time the page is turned, `survPick`), then "Most
 corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`; both only once at least
 one corner was survived), then "Survive" (the start button). Survival mode has its own spider (`survSpider`, only here: on this page,
