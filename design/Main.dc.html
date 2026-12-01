@@ -45,7 +45,8 @@ button.pk:not(.a):not(.b):not(.c):not(.d):not(.e){border:0 !important;box-shadow
 button.pri.rt:not(.a):not(.b):not(.c):not(.d){margin-right:0 !important;margin-left:auto !important;font-size:24px !important}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjQiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgLjQ1ICAwIDAgMCAwIC40ICAwIDAgMCAwIC4zICAwIDAgMCAuMDkgMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWx0ZXI9InVybCgjbikiLz48L3N2Zz4=) #f8f4e9;overflow:hidden;position:relative">
+<div style="width:390px;height:844px;box-sizing:border-box;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjIiIHNlZWQ9IjQiLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgLjQ1ICAwIDAgMCAwIC40ICAwIDAgMCAwIC4zICAwIDAgMCAuMDkgMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWx0ZXI9InVybCgjbikiLz48L3N2Zz4=) #f8f4e9;overflow:hidden;position:relative;isolation:isolate">
+<div style="{{wallStyle}}" aria-hidden="true"></div>
 <div style="{{hangStyle}}"><div style="{{threadStyle}}"></div><div style="{{bugStyle}}"></div></div>
 
 <sc-if value="{{ isMixPage }}" hint-placeholder-val="{{ false }}">
@@ -520,6 +521,24 @@ class Component extends DCLogic {
       ? '<path d="M26.5 31.5Q28 33 29.5 31.5M34.5 31.5Q36 33 37.5 31.5" fill="none" stroke="' + F + '" stroke-width="1.3" stroke-linecap="round"/><path d="M29 37.5Q30.5 36.5 32 37.6Q33.5 38.6 35 37.4" fill="none" stroke="' + F + '" stroke-width="1.2" stroke-linecap="round"/>'
       : '<circle cx="28" cy="31.5" r="1.6" fill="' + F + '"/><circle cx="36" cy="31.5" r="1.6" fill="' + F + '"/><path d="M28.5 36Q32 39.5 35.5 36" fill="none" stroke="' + F + '" stroke-width="1.3" stroke-linecap="round"/>';
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + (dead ? '<g transform="rotate(180 32 34)">' + g + '</g>' : g) + face + '</svg>') + ')';
+  }
+  // Joseki survival: a very faint prison wall behind the page and the play screens. No lines: the paper a touch cooler,
+  // soft blotches like old plaster, two faint damp patches and a few tiny chipped spots.
+  survWallBg() {
+    if (this._wallBg) return this._wallBg;
+    let sd = 97; const R = () => { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; }, f = (v) => v.toFixed(1), W = 390, H = 844;
+    let o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs>'
+      + '<filter id="b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .016" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .29  0 0 0 0 .31  0 0 0 0 .43  0 0 0 .3 -.125"/></filter>'
+      + '<radialGradient id="d"><stop offset="0" stop-color="#6d6a5c" stop-opacity=".035"/><stop offset="1" stop-color="#6d6a5c" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset=".6" stop-color="#4b4f6e" stop-opacity="0"/><stop offset="1" stop-color="#4b4f6e" stop-opacity=".03"/></radialGradient></defs>'
+      + '<rect width="' + W + '" height="' + H + '" fill="#f4f0e6"/><rect width="' + W + '" height="' + H + '" filter="url(#b)"/>'
+      + '<ellipse cx="62" cy="' + f(590 + R() * 60) + '" rx="120" ry="70" fill="url(#d)"/><ellipse cx="350" cy="' + f(180 + R() * 60) + '" rx="90" ry="140" fill="url(#d)"/>';
+    for (let i = 0; i < 12; i++) {
+      const x = 12 + R() * (W - 24), y = 14 + R() * (H - 28), r = .7 + R() * 1.4;
+      o += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(r * (1 + R() * .5)) + '" ry="' + f(r) + '" fill="#4b4f6e" opacity=".08"/><ellipse cx="' + f(x + r * .5) + '" cy="' + f(y + r * .6) + '" rx="' + f(r * .9) + '" ry="' + f(r * .5) + '" fill="#fffdf6" opacity=".45"/>';
+    }
+    this._wallBg = this.svgUrl(o + '<rect width="' + W + '" height="' + H + '" fill="url(#v)"/></svg>');
+    return this._wallBg;
   }
   svgUrl(svg) { return 'url(data:image/svg+xml;base64,' + btoa(svg) + ')'; }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
@@ -1318,6 +1337,7 @@ class Component extends DCLogic {
       mixBack: () => { if (s.turn || s.climb) return; this.setState({ climb: true }); setTimeout(() => { this.setState({ screen: 'menu', turn: 'on', climb: false }); setTimeout(() => this.setState({ turn: null }), 600); }, 450); },
       // Test switch for the owner only: three faint dots bottom left on the base open a slip with reset · half · full.
       // reset: nothing done, record wiped; half: the first two joseki done; full: all four done and a record of 3 corners.
+      wallStyle: 'position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .4s ease;background:' + this.survWallBg() + ' center/100% 100% no-repeat;opacity:' + (s.screen === 'mix' || !!s.turn || survPlay ? 1 : 0),
       testOpen: !!s.testOpen,
       testToggle: () => this.setState({ testOpen: !s.testOpen }),
       testDots: 'position:absolute;left:10px;bottom:6px;z-index:5;width:44px;height:30px;padding:0;border:0;opacity:.7;background:' + this.svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 8"><circle cx="4" cy="4.2" r="1.5" fill="#b9bccb"/><circle cx="12" cy="3.6" r="1.4" fill="#b9bccb"/><circle cx="20" cy="4.4" r="1.5" fill="#b9bccb"/></svg>') + ' center/24px 8px no-repeat',
