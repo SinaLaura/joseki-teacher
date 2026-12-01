@@ -68,7 +68,10 @@ one corner was survived), then "Survive" (the start button). Survival mode has i
 during play and when she falls): rounder and plainer than the sensei, light grey-blue body, dot eyes, eight curved
 legs. She hangs over the page as on the base. Survival screens (this page and every play screen of a run) sit on a very
 faint prison wall (`survWallBg`): no lines, the paper a touch cooler, soft blotches, faint damp patches, a few tiny
-chipped spots. When the page is turned, the spider of the old page climbs up out of
+chipped spots. Music (made in the browser, no files): a broken music box plays a slow minor lullaby now and then,
+slightly out of tune, over a very quiet low hum and the odd water drip. It starts when the page is turned to survival
+mode (or with "Survive"), winds down with one last low note when the thread breaks, and fades out on the way back to
+the base or into a joseki. No mute control: it follows the phone's volume and silent switch. When the page is turned, the spider of the old page climbs up out of
 sight first, then the other one lets herself down (both ways). Each corner: a random joseki of the run gives the first stone, random corner
 and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
 images is a line; any move that continues a line fitting all stones so far is right, and the computer picks at random
