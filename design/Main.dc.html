@@ -540,6 +540,24 @@ class Component extends DCLogic {
     this._wallBg = this.svgUrl(o + '<rect width="' + W + '" height="' + H + '" fill="url(#v)"/></svg>');
     return this._wallBg;
   }
+  // Joseki survival: the finished joseki drawn like a sketch on paper (as on the design canvas): crooked pencil lines that
+  // fade out on the open sides (see-through, so it sits on any paper), firm real edges, wobbly double-outlined stones,
+  // star points where a real board has them. Used on the survival sheet and the "You could have played:" cards.
+  sketchBoardBg(id, S) {
+    const key = id + '|' + S; this._sk = this._sk || {}; if (this._sk[key]) return this._sk[key];
+    const P = '#4b4f6e', f = (v) => v.toFixed(1), seq = this.data()[id].seq;
+    let sd = 11 + id.length * 7 + id.charCodeAt(1); const R = () => { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; };
+    const ln = (x1, y1, x2, y2, w, op) => '<path d="M' + f(x1) + ' ' + f(y1) + 'Q' + f((x1 + x2) / 2 + (R() - .5) * 1.8) + ' ' + f((y1 + y2) / 2 + (R() - .5) * 1.8) + ' ' + f(x2) + ' ' + f(y2) + '" fill="none" stroke="' + P + '" stroke-width="' + (w * (.75 + R() * .5)).toFixed(2) + '" stroke-linecap="round" opacity="' + op + '"/>';
+    const blob = (x, y, r, j) => { const n = 9, pts = [], a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, rr = r * (1 + (R() - .5) * j); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } let d = 'M' + f((pts[n - 1][0] + pts[0][0]) / 2) + ' ' + f((pts[n - 1][1] + pts[0][1]) / 2); for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; d += 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2); } return d + 'Z'; };
+    const n = Math.max.apply(null, seq.map(m => Math.max(m.c, m.r))) + 1, pad = S * .1, g = (S - pad) / (n - .2);
+    let o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + S + ' ' + S + '"><defs><linearGradient id="fh"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="fv" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mh"><rect width="' + S + '" height="' + S + '" fill="url(#fh)"/></mask><mask id="mv"><rect width="' + S + '" height="' + S + '" fill="url(#fv)"/></mask></defs><g mask="url(#mh)"><g mask="url(#mv)">';
+    for (let i = 0; i < n; i++) { const p = pad + i * g, e = i === 0; o += ln(e ? pad - 4 : pad, p, S - R() * g * .6, p + (R() - .5), e ? 2 : 1, e ? .9 : .6) + ln(p, e ? pad - 4 : pad, p + (R() - .5), S - R() * g * .6, e ? 2 : 1, e ? .9 : .6); }
+    o += '</g></g>';
+    [4, 10, 16].filter(a => a <= n).forEach(a => [4, 10, 16].filter(b => b <= n).forEach(b => { o += '<circle cx="' + f(pad + (a - 1) * g) + '" cy="' + f(pad + (b - 1) * g) + '" r="' + f(g * .12) + '" fill="' + P + '" opacity=".6"/>'; }));
+    seq.forEach((m) => { const x = pad + (m.c - 1) * g, y = pad + (m.r - 1) * g, r = g * .45; o += '<path d="' + blob(x, y, r, .1) + '" fill="' + (m.w ? '#fffdf7' : P) + '" stroke="' + P + '" stroke-width="' + f(r * .14) + '"/><path d="' + blob(x + (R() - .5), y + (R() - .5), r * 1.06, .12) + '" fill="none" stroke="' + P + '" stroke-width="' + f(r * .06) + '" opacity=".5"/>'; });
+    this._sk[key] = this.svgUrl(o + '</svg>');
+    return this._sk[key];
+  }
   svgUrl(svg) { return 'url(data:image/svg+xml;base64,' + btoa(svg) + ')'; }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
   tallyW(n) { return n > 0 ? Math.ceil(n / 5) * 34 + 4 : 0; }
@@ -1158,7 +1176,7 @@ class Component extends DCLogic {
         else {
           showQuiz = true;
           quizItems = s.dead.ids.map((id, k) => ({ name: this.data()[id].title, style: 'position:relative;border:0;padding:14px 10px 0;margin:0 5px;box-sizing:border-box;width:160px;height:210px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:rotate(' + [-3, 3, -2, 2][k % 4] + 'deg);background:' + this.cardBg(k * 7 + 5) + ' center/160px 210px no-repeat',
-            pic: 'width:120px;height:120px;flex:none;background:' + this.thumbBg(id) + ' center/120px 120px no-repeat',
+            pic: 'width:128px;height:128px;flex:none;background:' + this.sketchBoardBg(id, 128) + ' center/128px 128px no-repeat',
             nameStyle: "font-family:'Patrick Hand',Nunito,sans-serif;font-size:19px;line-height:1.08;margin-top:6px;color:#2d3042;text-align:center",
             mark: 'display:none',
             act: () => this.setState({ screen: 'start', jid: id, pts: 0, review: false, mix: null, dead: null, deadShow: false, msg: '', kind: '', wrong: null, tries: 0 }) }));
@@ -1323,7 +1341,7 @@ class Component extends DCLogic {
       survAria: survSet.map(id => this.data()[id].title).join(', '),
       survCards: survSet.map((id, k) => ({ name: this.data()[id].short,
         cardStyle: 'position:absolute;left:' + (survSet.length === 3 && k === 2 ? 92 : (survT > 112 ? (k % 2 ? 167 : 7) : (k % 2 ? 166 : 18))) + 'px;top:' + (Math.floor(k / 2) * (survT + 66) + 22) + 'px;width:' + (survT > 112 ? 160 : 150) + 'px;box-sizing:border-box;padding:6px 8px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(-1.2deg)',
-        thumbStyle: 'width:' + survT + 'px;height:' + survT + 'px;flex:none;opacity:.8;background:' + this.thumbBg(id) + ' center/' + survT + 'px ' + survT + 'px no-repeat',
+        thumbStyle: 'width:' + survT + 'px;height:' + survT + 'px;flex:none;opacity:.85;background:' + this.sketchBoardBg(id, survT) + ' center/' + survT + 'px ' + survT + 'px no-repeat',
         nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:18px;line-height:1.05;color:#4b4f6e;text-align:center" })),
       hasBest: (s.survBest || 0) >= 1,
       bestTally: 'width:' + Math.max(this.tallyW(s.survBest || 0), 1) + 'px;height:30px;flex:none;margin:4px 0 0 -4px;background:' + ((s.survBest || 0) > 0 ? this.tallyBg(s.survBest) + ' left center/' + this.tallyW(s.survBest) + 'px 30px no-repeat' : 'none'),
