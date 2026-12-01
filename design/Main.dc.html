@@ -598,7 +598,9 @@ class Component extends DCLogic {
   // Lines drawn from the corner: as many as the joseki needs, with at least one empty line
   // between its outermost stone (or Pick answer spot) and the open side of the board.
   gridN(jid) {
-    if (!jid && this.state.mix) return Math.max.apply(null, this.state.mix.set.map(id => this.gridN(id)));
+    // Survival: during play the board fits the largest joseki of the run; on "Which joseki did you play?" it shows only
+    // the lines the played joseki needs, so the small board is not crowded.
+    if (!jid && this.state.mix && !this.state.quiz) return Math.max.apply(null, this.state.mix.set.map(id => this.gridN(id)));
     const J = this.data()[jid || this.state.jid];
     const pts = J.seq.concat(...J.qs.map(q => q.opts));
     return Math.max(7, Math.max.apply(null, pts.map(m => Math.max(m.c, m.r))) + 1);
@@ -766,14 +768,15 @@ class Component extends DCLogic {
       const a = sA ? 18 - (4 + (rn(n + 3) + 0.5) * 4) : endA(true, n + 4), b = sB ? Z + (4 + (rn(n + 5) + 0.5) * 4) : endB(true, n + 6);
       return pen(hor, p, a, b, n, '#4b4f6e', 2.7, 0.92, true, true) + pen(hor, p + 1.4, a + 5, b - 9, n + 9, '#4b4f6e', 1, 0.4, true, true);
     };
-    // star point (4-4): a soft pencil dot, a few small overlapping strokes
-    const hc = E[3] ? 4 : (E[2] ? N - 3 : 0), hr = E[0] ? 4 : (E[1] ? N - 3 : 0);
-    if (hc && hr) {
-      const hx = 18 + (hc - 1) * 38, hy = 18 + (hr - 1) * 38;
+    // star points: a soft pencil dot, a few small overlapping strokes, on every point where a real 19x19 board has one
+    // (lines 4, 10 and 16 counted from each real edge) that lies inside the part of the board shown
+    const stars = (lo, hi) => lo ? [4, 10, 16].filter(l => l <= N) : (hi ? [4, 10, 16].map(l => N - l + 1).filter(c => c >= 1) : []);
+    stars(E[3], E[2]).forEach((hc, ci) => stars(E[0], E[1]).forEach((hr, ri) => {
+      const hx = 18 + (hc - 1) * 38, hy = 18 + (hr - 1) * 38, o = (ci * 3 + ri) * 37;
       let d = '';
-      for (let k = 0; k <= 22; k++) { const t = k / 22, a0 = t * Math.PI * 2 * 2.2 + rn(400), r0 = 1.2 + 3.4 * Math.sin(Math.PI * Math.min(1, t * 1.25)) + rn(k + 410) * 0.4; d += (k ? 'L' : 'M') + f(hx + Math.cos(a0) * r0) + ' ' + f(hy + Math.sin(a0) * r0); }
-      g += '<circle cx="' + f(hx + rn(420) * 0.4) + '" cy="' + f(hy + rn(421) * 0.4) + '" r="4" fill="#4b4f6e" opacity=".25"/><path d="' + d + '" fill="none" stroke="#4b4f6e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
-    }
+      for (let k = 0; k <= 22; k++) { const t = k / 22, a0 = t * Math.PI * 2 * 2.2 + rn(400 + o), r0 = 1.2 + 3.4 * Math.sin(Math.PI * Math.min(1, t * 1.25)) + rn(k + 410 + o) * 0.4; d += (k ? 'L' : 'M') + f(hx + Math.cos(a0) * r0) + ' ' + f(hy + Math.sin(a0) * r0); }
+      g += '<circle cx="' + f(hx + rn(420 + o) * 0.4) + '" cy="' + f(hy + rn(421 + o) * 0.4) + '" r="4" fill="#4b4f6e" opacity=".25"/><path d="' + d + '" fill="none" stroke="#4b4f6e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
+    }));
     if (E[0]) g += ed(true, 18, 101);
     if (E[1]) g += ed(true, Z, 111);
     if (E[2]) g += ed(false, Z, 121);
@@ -793,6 +796,8 @@ class Component extends DCLogic {
     for (let k = 2; k <= rmax; k++) g += '<path d="M' + f(px(1)) + ' ' + f(py(k) + rn(k) * 0.4) + 'L' + f(px(cmax) + 2 + rn(k + 20)) + ' ' + f(py(k) + rn(k + 10) * 0.4) + '" fill="none" stroke="#7a7e9c" stroke-width=".7" opacity=".6" stroke-linecap="round"/>';
     for (let k = 2; k <= cmax; k++) g += '<path d="M' + f(px(k) + rn(k + 30) * 0.4) + ' ' + f(py(1)) + 'L' + f(px(k) + rn(k + 40) * 0.4) + ' ' + f(py(rmax) + 2 + rn(k + 50)) + '" fill="none" stroke="#7a7e9c" stroke-width=".7" opacity=".6" stroke-linecap="round"/>';
     const sr = Math.min(2.8, cell * 0.44);
+    // star points where a real board has them (lines 4, 10, 16 from the corner)
+    [4, 10, 16].filter(c => c <= cmax).forEach(c => [4, 10, 16].filter(r => r <= rmax).forEach(r => { g += '<circle cx="' + f(px(c)) + '" cy="' + f(py(r)) + '" r="' + f(Math.max(0.7, cell * 0.12)) + '" fill="#4b4f6e" opacity=".55"/>'; }));
     J.seq.forEach((m, i) => {
       g += '<circle cx="' + f(px(m.c) + rn(i + 60) * 0.3) + '" cy="' + f(py(m.r) + rn(i + 70) * 0.3) + '" r="' + f(sr) + '" fill="' + (m.w ? '#fbf8ee' : '#4b4f6e') + '" stroke="#4b4f6e" stroke-width=".9"/>';
     });
