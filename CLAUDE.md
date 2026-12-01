@@ -124,6 +124,9 @@ The whole app is drawn in pencil, and all of the following came from the owner's
 - **Play screens:** "Base" small at the top left, the joseki name below it as the page title (header X), then the larger thread.
 - **Base (the main page):** each joseki is one tappable row (no Start/Review words). On the right: a hand-drawn circle with a green check when
   done; only the next open joseki gets an empty circle with a tilted handwritten "to do".
+  **Test switch (only for the owner):** three faint dots at the bottom left of the base open a small slip "reset · half ·
+  full" (current mode underlined). reset: nothing done, record wiped; half: the first two joseki done; full: all four done
+  and a record of 3 corners survived. Keep it nearly invisible.
 - **Spider (Ankabuti mascot):** classic curved legs with staggered lengths, a friendly face. The start screen of each
   joseki has a sketch with spiders that tells the joseki as a little picture. Keep those spiders as they are (cute, light
   bodies, dark faces); Black's spider has a light grey-blue body (`#c9ccd9`), White's a white one. Black is the corner owner,
