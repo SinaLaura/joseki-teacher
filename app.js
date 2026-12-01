@@ -336,6 +336,23 @@ class Component extends DCLogic {
     g += '<path d="M10 209Q80 207.5 158 208M159 10Q160 110 159.5 207" fill="none" stroke="' + D + '" stroke-width="2.4" stroke-linecap="round" opacity=".16"/>';
     return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 212">' + g + '</svg>') + ')';
   }
+  // Joseki survival: her own spider, a little rounder and plainer than the sensei: light body, dot eyes, eight curved
+  // legs. When the thread breaks she lies on her back, legs up, eyes closed.
+  survSpider(dead) {
+    const D = '#4b4f6e', F = '#2d3042', f = (x) => Math.round(x * 10) / 10;
+    let sd = dead ? 9 : 4; const R = () => { sd = sd * 16807 % 2147483647; return (sd - 1) / 2147483646; };
+    let g = '';
+    [-1, 1].forEach(sg => { for (let i = 0; i < 4; i++) { const sx = 32 + sg * 8, sy = 30 + i * 3, kx = 32 + sg * (20 + i * 1.5), ky = 21 + i * 7, ex = 32 + sg * (25 + (i % 2) * 3), ey = 29 + i * 9; g += '<path d="M' + sx + ' ' + sy + 'Q' + f(kx + (R() - .5) * 2) + ' ' + ky + ' ' + ex + ' ' + ey + '" fill="none" stroke="' + D + '" stroke-width="1.7" stroke-linecap="round"/>'; } });
+    const n = 9, a0 = R() * 6.28, pts = [];
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, rr = 11 * (1 + (R() - .5) * .08); pts.push([32 + Math.cos(a) * rr, 33 + Math.sin(a) * rr]); }
+    let d = 'M' + f((pts[n - 1][0] + pts[0][0]) / 2) + ' ' + f((pts[n - 1][1] + pts[0][1]) / 2);
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; d += 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f((p[0] + q[0]) / 2) + ' ' + f((p[1] + q[1]) / 2); }
+    g += '<path d="' + d + 'Z" fill="#c9ccd9" stroke="' + D + '" stroke-width="1.6"/>';
+    const face = dead
+      ? '<path d="M26.5 31.5Q28 33 29.5 31.5M34.5 31.5Q36 33 37.5 31.5" fill="none" stroke="' + F + '" stroke-width="1.3" stroke-linecap="round"/><path d="M29 37.5Q30.5 36.5 32 37.6Q33.5 38.6 35 37.4" fill="none" stroke="' + F + '" stroke-width="1.2" stroke-linecap="round"/>'
+      : '<circle cx="28" cy="31.5" r="1.6" fill="' + F + '"/><circle cx="36" cy="31.5" r="1.6" fill="' + F + '"/><path d="M28.5 36Q32 39.5 35.5 36" fill="none" stroke="' + F + '" stroke-width="1.3" stroke-linecap="round"/>';
+    return 'url(data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + (dead ? '<g transform="rotate(180 32 34)">' + g + '</g>' : g) + face + '</svg>') + ')';
+  }
   // Joseki survival: tally marks in pencil, four strokes and one across for every five corners
   tallyW(n) { return n > 0 ? Math.ceil(n / 5) * 34 + 4 : 0; }
   tallyBg(n) {
@@ -1108,6 +1125,7 @@ class Component extends DCLogic {
         cardStyle: 'position:absolute;left:' + sp[0] + 'px;top:' + sp[1] + 'px;width:160px;height:210px;box-sizing:border-box;padding:14px 10px 0;display:flex;flex-direction:column;align-items:center;transform:rotate(' + sp[2] + 'deg);background:' + this.cardBg(k * 11 + 3) + ' center/160px 210px no-repeat',
         thumbStyle: 'width:128px;height:128px;flex:none;background:' + this.thumbBg(id) + ' center/128px 128px no-repeat',
         nameStyle: "margin-top:6px;font-family:'Patrick Hand',Nunito,sans-serif;font-size:19px;line-height:1.05;color:#2d3042;text-align:center" }; }),
+      hasBest: (s.survBest || 0) >= 1,
       bestTally: 'width:' + Math.max(this.tallyW(s.survBest || 0), 1) + 'px;height:30px;flex:none;margin:4px 0 0 -4px;background:' + ((s.survBest || 0) > 0 ? this.tallyBg(s.survBest) + ' left center/' + this.tallyW(s.survBest) + 'px 30px no-repeat' : 'none'),
       bestAria: (s.survBest || 0) + ' corners',
       survTally: !(inLesson && s.mix) ? 'display:none' : 'position:absolute;left:24px;top:92px;z-index:2;pointer-events:none;height:30px;width:' + this.tallyW(survNow) + 'px;' + (survNow > 0 ? 'background:' + this.tallyBg(survNow) + ' left center/' + this.tallyW(survNow) + 'px 30px no-repeat' : ''),
@@ -1131,7 +1149,7 @@ class Component extends DCLogic {
       sideStyle: 'flex:none;width:26px;height:26px;border-radius:13px;box-sizing:border-box;margin-top:1px;' + (st === 1 ? 'display:none' : (white ? 'background:#fff;border:2px solid #2d3042' : 'background:#2d3042')),
       hangStyle: survPlay ? 'position:absolute;z-index:6;pointer-events:none;top:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center' : (s.screen !== 'menu' && s.screen !== 'mix' ? 'display:none' : 'position:absolute;z-index:6;pointer-events:none;top:0;right:28px;width:54px;display:flex;flex-direction:column;align-items:center;transform-origin:27px 0;animation:swing 2.4s ease-in-out infinite'),
       threadStyle: 'width:6px;background:' + this.threadBg() + ' center top/6px 22px repeat-y;height:' + (fell ? 22 : hangLen) + 'px;' + (survPlay ? '' : 'animation:l' + hangLen + ' 2.2s ease-out'),
-      bugStyle: 'flex:none;width:54px;height:54px;margin-top:-17px;background:' + this.sketchSpider() + ' center/64px no-repeat' + (survPlay ? ';transition:transform .7s cubic-bezier(.55,0,1,.45);transform:' + (fell ? 'translate(-6px,150px) rotate(172deg)' : 'none') : ''),
+      bugStyle: survPlay || s.screen === 'mix' ? 'flex:none;width:54px;height:54px;margin-top:-22px;background:' + this.survSpider(fell) + ' center/54px no-repeat' + (survPlay ? ';transition:transform .7s cubic-bezier(.55,0,1,.45);transform:' + (fell ? 'translate(-6px,150px) rotate(-8deg)' : 'none') : '') : 'flex:none;width:54px;height:54px;margin-top:-17px;background:' + this.sketchSpider() + ' center/64px no-repeat',
       josekiWhy: J.why, thinkSpider: 'width:100%;max-width:330px;height:220px;flex:none;background:' + this.sketch(s.jid) + ' center/contain no-repeat',
       logoSpider: 'width:44px;height:44px;margin:-5px;background:' + this.sketchSpider() + ' center/52px no-repeat', heroSpider: 'width:130px;height:130px;margin:-10px;animation:drop .5s ease-out;background:' + this.sketchSpider() + ' center/150px no-repeat', resultSpider: thr ? 'display:none' : 'width:150px;height:150px;background:' + this.sketchSpider() + ' center/170px no-repeat;animation:hop .6s ease-in-out 2',
       barBox: (st === 1 || thr) ? 'display:none' : 'position:relative;height:44px;width:100%;background:' + this.barSvg(false) + ' left 29px/342px 8px no-repeat',
