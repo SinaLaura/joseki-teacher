@@ -72,7 +72,8 @@ respond?" on the player's first move. The corners survived so far stand as tally
 still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
 "Which joseki was it?" with the spider sketches as before, then "Next corner". **One wrong move ends the run:** the
 stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
-the spider falls slowly (1.5 s) to the bottom right of the screen and lands on her back. No other text: the board shrinks a little to the top, then "You could have played:"
+the spider falls slowly (1.5 s) to the bottom right of the screen and lands on her back. No other text: while she is
+still falling (after 0.8 s) the board shrinks a little to the top, then "You could have played:"
 and a card (board picture and full name) for every joseki that would have fitted. Tapping a card opens that joseki on
 the first page. "Menu" leads back to the survival page.
 

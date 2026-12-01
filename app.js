@@ -961,7 +961,7 @@ class Component extends DCLogic {
       if (s.mix && s.dead) {
         // the spider falls first; then the board shrinks to the top and the joseki that would have fitted appear
         const dk = s.round + '|' + s.wk;
-        if (!s.deadShow) this.later('dead', dk, 1900, () => { const t = this.state; if (t.screen === 'lesson' && t.dead && t.round + '|' + t.wk === dk) this.setState({ deadShow: true }); });
+        if (!s.deadShow) this.later('dead', dk, 800, () => { const t = this.state; if (t.screen === 'lesson' && t.dead && t.round + '|' + t.wk === dk) this.setState({ deadShow: true }); });
         else {
           showQuiz = true;
           quizItems = s.dead.ids.map((id, k) => ({ name: this.data()[id].title, style: 'position:relative;border:0;padding:14px 10px 0;margin:0 5px;box-sizing:border-box;width:160px;height:210px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:rotate(' + [-3, 3, -2, 2][k % 4] + 'deg);background:' + this.cardBg(k * 7 + 5) + ' center/160px 210px no-repeat',
