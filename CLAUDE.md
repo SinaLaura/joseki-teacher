@@ -56,27 +56,27 @@ there, never on the second question). No other text in Pick except the mistake m
 question starts by itself with "White is thinking …" (no Next button). After the last answer White plays the joseki's
 last move (again after "White is thinking …"), then the button "Good." ends Pick.
 
-**Joseki survival mode** (the second menu page, it replaced "Train freely"): once two joseki are done, a dog-ear at the
-bottom right of the menu turns the page (a dog-ear at the bottom left turns back). Heading "Joseki survival mode", line
+**Joseki survival mode** (the second page of the base, it replaced "Train freely"): once two joseki are done, a dog-ear at the
+bottom right of the base turns the page (a dog-ear at the bottom left turns back). Heading "Joseki survival mode", line
 "Play only joseki or the spider falls.", then the joseki of this run as hand-drawn index cards lying a little crooked
 (no choice: up to four random finished joseki, picked anew each time the page is turned, `survPick`), then "Most
 corners survived" with the record below it as pencil tally marks (remembered in `joseki.best`; both only once at least
 one corner was survived), then "Survive" (the start button). Survival mode has its own spider (`survSpider`, only here: on this page,
 during play and when she falls): rounder and plainer than the sensei, light grey-blue body, dot eyes, eight curved
-legs. She hangs over the page as on the menu. When the page is turned, the spider of the old page climbs up out of
+legs. She hangs over the page as on the base. When the page is turned, the spider of the old page climbs up out of
 sight first, then the other one lets herself down (both ways). Each corner: a random joseki of the run gives the first stone, random corner
 and side (the player always sees themselves as Black), never both colours. Every joseki of the run in both mirror
 images is a line; any move that continues a line fitting all stones so far is right, and the computer picks at random
 among the lines still possible (`mixLines`). The board is as large as the largest joseki of the run needs. No title,
 no thread, no stage line, no hints what to play: only the opponent's last move (`did`), plus "How do you want to
-respond?" on the player's first move. The corners survived so far stand as tally marks under "Menu"; the spider hangs
+respond?" on the player's first move. The corners survived so far stand as tally marks under "Base"; the spider hangs
 still at the top right (no swinging during play). When the joseki is finished, the board shrinks to the top, then
 "Which joseki was it?" with the spider sketches as before, then "Next corner". **One wrong move ends the run:** the
 stone is struck through in red and stays, the joseki moves that would have fitted are sketched, the thread snaps and
 the spider falls slowly (1.5 s) to the bottom right of the screen and lands on her back. No other text: while she is
 still falling (after 0.8 s) the board shrinks a little to the top, then "You could have played:"
 and a card (board picture and full name) for every joseki that would have fitted. Tapping a card opens that joseki on
-the first page. "Menu" leads back to the survival page.
+the first page. "Base" leads back to the survival page.
 
 ## Look: a sensei with a gift for drawing explains it on a sheet of paper
 
@@ -91,7 +91,7 @@ The whole app is drawn in pencil, and all of the following came from the owner's
 - **Nothing unnecessary.** No extra outlines, move numbers, arrows, letters, pulsing or bouncing. Add a marking only when
   it teaches something. Where the board continues, the drawing simply fades out like on paper.
 - **Buttons are words.** Handwritten word with a sloppy, slanted double underline close to the text, no box, no arrow.
-  On the intro screens the stage name itself is the button. "Menu" is a quiet single underline.
+  On the intro screens the stage name itself is the button. "Base" (the way back to the main page; never call it "Menu") is a quiet single underline.
 - **Stones:** wobbly double outline. Black is the pencil color, filled, no hatching or inner ring. Faces are switched off for
   now (`stoneFaces()`, keep the code): when on, they are imperfect (scribbled eyes or `^^`, uneven mouth), and after a
   mistake the previous stone gets a flat `:I` mouth.
@@ -115,10 +115,10 @@ The whole app is drawn in pencil, and all of the following came from the owner's
   (e.g. "White approaches Black's corner. / Extend low to the other side."). Every new joseki needs a `tryW` that fits on
   one line. The end of Try says "That's it!".
 - **Long titles:** a joseki name that needs two lines pushes the board down; never shorten common names.
-- **The spider always hangs right on her string**, wherever she hangs (menu, end screen). When fixing something in one
+- **The spider always hangs right on her string**, wherever she hangs (base, end screen). When fixing something in one
   place, check every other place where the same thing appears.
-- **Play screens:** "Menu" small at the top left, the joseki name below it as the page title (header X), then the larger thread.
-- **Menu:** each joseki is one tappable row (no Start/Review words). On the right: a hand-drawn circle with a green check when
+- **Play screens:** "Base" small at the top left, the joseki name below it as the page title (header X), then the larger thread.
+- **Base (the main page):** each joseki is one tappable row (no Start/Review words). On the right: a hand-drawn circle with a green check when
   done; only the next open joseki gets an empty circle with a tilted handwritten "to do".
 - **Spider (Ankabuti mascot):** classic curved legs with staggered lengths, a friendly face. The start screen of each
   joseki has a sketch with spiders that tells the joseki as a little picture. Keep those spiders as they are (cute, light

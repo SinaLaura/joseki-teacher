@@ -1172,7 +1172,7 @@ class Component extends DCLogic {
       msg: s.msg, msgStyle: 'min-height:44px;box-sizing:border-box;border-radius:16px 12px 18px 13px/13px 18px 12px 16px;' + (s.msg ? 'border:1.8px solid ' + (s.kind === 'ok' ? '#2f9e6a' : '#d9553b') + ';' : '') + 'padding:' + (s.msg ? '10px 14px' : '0') + ';font-size:14px;font-weight:700;line-height:1.35;background:' + msgBg + ';color:' + msgFg,
       resultTitle: thr ? 'Well spun.' : (s.review ? 'Review done!' : 'Passed!'),
       resultText: s.review ? 'Refreshed.' : J.title,
-      resultButton: 'Back to menu',
+      resultButton: 'Back to base',
       resultAction: () => this.setState({ screen: 'menu' })
     };
   }
